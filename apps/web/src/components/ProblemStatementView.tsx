@@ -313,8 +313,26 @@ export default function ProblemStatementView({
           ))}
         </div>
       ) : (
-        <div className="py-8 text-center text-xs text-dimWhite">
-          Chưa trích xuất được nội dung cho bài <strong>{fallbackTitle || externalId}</strong>. Bạn có thể bấm Link gốc ở góc trên để xem tạm.
+        <div className="py-8 px-4 text-center text-xs text-zinc-400 space-y-3 bg-[#111318] border border-white/10 rounded-xl">
+          <p className="text-pretty max-w-md mx-auto">
+            {data?.message || (
+              <>
+                Chưa trích xuất được nội dung cho bài <strong className="text-zinc-200">{fallbackTitle || externalId}</strong>.
+              </>
+            )}
+          </p>
+          {(data?.url || fallbackUrl) && (
+            <div>
+              <a
+                href={data?.url || fallbackUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="dmoj-btn dmoj-btn-primary text-xs py-1.5 px-3.5 hover:no-underline inline-flex items-center gap-1.5"
+              >
+                Mở link gốc <ExternalLink size={12} />
+              </a>
+            </div>
+          )}
         </div>
       )}
 

@@ -652,7 +652,7 @@ def test_problem_statement_crawl_sanitize_cache(client: TestClient, db_session, 
     assert r2.json()["cached"] is True
     assert calls["n"] == 1
 
-    # Verify AtCoder <var> math wrapping
+    # Verify AtCoder <var> math wrapping and VJudge CDN_BASE_URL image rewrite
     from app.services.statement_service import sanitize_statement_html
     ac_html = sanitize_statement_html(
         "<p>Station <var>j</var> (<var>1 \\leq j \\leq N</var>)</p>",
@@ -661,6 +661,14 @@ def test_problem_statement_crawl_sanitize_cache(client: TestClient, db_session, 
     )
     assert "$j$" in ac_html
     assert "$1 \\leq j \\leq N$" in ac_html
+
+    vj_img_html = sanitize_statement_html(
+        '<p><img src="CDN_BASE_URL/2bc0971d5069bced9e1b01a6abac5ec5" /></p>',
+        "https://vjudge.net",
+        "codeforces",
+    )
+    assert 'src="https://cdn.vjudge.net.cn/2bc0971d5069bced9e1b01a6abac5ec5"' in vj_img_html
+    assert 'referrerpolicy="no-referrer"' in vj_img_html
 
 
 def test_session_sync_and_cookie_rotation(client: TestClient, monkeypatch):

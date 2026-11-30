@@ -13,6 +13,7 @@ from app.adapters import atcoder, leetcode, vjudge
 from app.models import LinkedHandle, Problem, User
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+VJUDGE_CDN_BASE = "https://cdn.vjudge.net.cn"
 
 BLOCKED_TAGS = {"script", "style", "link", "iframe", "noscript", "object", "embed", "form", "input", "button"}
 ALLOWED_TAGS = {
@@ -89,6 +90,9 @@ def _rewrite_url(raw_url: str | None, base_url: str, *, allow_data_image: bool =
         return None
     if lower.startswith("data:"):
         return val if allow_data_image and lower.startswith("data:image/") else None
+    if "CDN_BASE_URL/" in val:
+        suffix = val.split("CDN_BASE_URL/", 1)[1].lstrip("/")
+        return f"{VJUDGE_CDN_BASE}/{suffix}"
     if val.startswith("//"):
         return f"https:{val}"
     if val.startswith(("http://", "https://")):
@@ -139,11 +143,14 @@ def sanitize_statement_html(raw_html: str, base_url: str, platform: str) -> str:
                 new_attrs["target"] = "_blank"
                 new_attrs["rel"] = "noreferrer"
         elif tag.name == "img":
-            src = _rewrite_url(tag.get("src"), base_url, allow_data_image=True)
+            raw_src = tag.get("src") or tag.get("data-src")
+            src = _rewrite_url(raw_src, base_url, allow_data_image=True)
             if not src:
                 tag.decompose()
                 continue
             new_attrs["src"] = src
+            new_attrs["referrerpolicy"] = "no-referrer"
+            new_attrs["loading"] = "lazy"
             if tag.get("alt"):
                 new_attrs["alt"] = str(tag.get("alt"))[:200]
         elif tag.name in {"td", "th"}:
@@ -407,7 +414,32 @@ def _fetch_via_vjudge_statement(
     title_hint: str | None = None,
     url_hint: str | None = None,
 ) -> dict[str, Any]:
-    res = vjudge.fetch_problem_statement(platform, external_id, cookie_str=cookie_str, desc_key=desc_key)
+    try:
+        res = vjudge.fetch_problem_statement(platform, external_id, cookie_str=cookie_str, desc_key=desc_key)
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 404:
+            return {
+                "platform": platform,
+                "external_id": external_id,
+                "title": title_hint or external_id,
+                "url": url_hint or str(exc.request.url),
+                "time_limit": None,
+                "memory_limit": None,
+                "source": None,
+                "lang": None,
+                "sections": [],
+                "samples": [],
+                "versions": [],
+                "selected_desc_key": None,
+                "requires_auth": False,
+                "message": (
+                    f"Bài {platform.upper()} {external_id} chưa có trên mirror VJudge (404). "
+                    f"Bạn hãy mở trực tiếp link gốc để xem đề bài."
+                ),
+                "fetched_from": "vjudge_404",
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+            }
+        raise
     if res.get("requires_auth"):
         return {
             "platform": platform,
@@ -488,6 +520,23 @@ def get_problem_statement(
         and prob.statement_json.get("sections")
     ):
         cached = dict(prob.statement_json)
+        # Patch previously cached VJudge CDN_BASE_URL placeholders on the fly
+        patched_sections = []
+        changed = False
+        for sec in cached.get("sections") or []:
+            h = sec.get("html") or ""
+            fixed = re.sub(
+                r"(?:https?://[^/\"'\s]+/)?CDN_BASE_URL/",
+                f"{VJUDGE_CDN_BASE}/",
+                h,
+            )
+            if fixed != h:
+                changed = True
+            patched_sections.append({**sec, "html": fixed})
+        if changed:
+            cached["sections"] = patched_sections
+            prob.statement_json = cached
+            db.commit()
         cached["cached"] = True
         return cached
 

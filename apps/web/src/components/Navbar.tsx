@@ -46,9 +46,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="sm:px-10 px-5 flex justify-center items-center border-b border-white/[0.08]">
         <nav className="xl:max-w-[1280px] w-full flex py-4 justify-between items-center gap-4 relative">
           <Link href="/" className="flex items-center gap-2.5 hover:no-underline shrink-0">
-            <span className="size-8 rounded-lg bg-zinc-100 text-zinc-950 font-bold font-mono text-xs flex items-center justify-center">
-              FC
-            </span>
+            <img
+              src="/logo.svg"
+              alt="FCPC Logo"
+              width={36}
+              height={36}
+              className="size-9 rounded-lg bg-white p-0.5 object-contain shrink-0"
+            />
             <span className="font-semibold text-[16px] text-zinc-100">
               FCPC Judge
             </span>
@@ -236,9 +240,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex md:flex-row flex-col gap-8 mb-6 justify-between">
             <div className="max-w-[340px] space-y-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="size-7 rounded-md bg-zinc-100 text-zinc-950 font-bold font-mono text-xs flex items-center justify-center">
-                  FC
-                </span>
+                <img
+                  src="/logo.svg"
+                  alt="FCPC Logo"
+                  width={32}
+                  height={32}
+                  className="size-8 rounded-md bg-white p-0.5 object-contain shrink-0"
+                />
                 <span className="font-semibold text-base text-zinc-100">
                   FCPC Judge
                 </span>
