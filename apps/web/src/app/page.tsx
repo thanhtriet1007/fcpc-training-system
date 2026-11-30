@@ -4,15 +4,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowUpRight,
-  BookOpen,
   Calendar,
   ExternalLink,
   Flame,
   RefreshCw,
   Send,
   ShieldCheck,
-  Sparkles,
   Swords,
   Target,
 } from "lucide-react";
@@ -138,374 +135,237 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-dimWhite">
-        Đang tải hệ thống…
+      <div className="space-y-6 py-4">
+        <div className="h-8 w-56 rounded-lg bg-[#111318] border border-white/10" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-24 rounded-xl bg-[#111318] border border-white/10" />
+          ))}
+        </div>
+        <div className="h-64 rounded-xl bg-[#111318] border border-white/10" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="space-y-12 py-4">
+        <section className="max-w-[760px] space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#111318] border border-white/10 text-xs text-zinc-400 tabular-nums">
+            <span>29,600+ Problems</span>
+            <span>·</span>
+            <span>5 Online Judges</span>
+            <span>·</span>
+            <span>VJudge Remote Submit</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl font-semibold text-zinc-100 leading-tight text-balance">
+            Competitive Programming Training System.
+          </h1>
+
+          <p className="text-zinc-400 text-[15.5px] leading-relaxed max-w-[600px] text-pretty">
+            Chẩn đoán điểm yếu thuật toán theo mô hình Rasch IRT, theo dõi Daily Goal với cơ chế phạt cộng dồn,
+            nộp bài trực tiếp qua VJudge API và luyện thi ảo ICPC / Codeforces.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              href="/register"
+              className="dmoj-btn dmoj-btn-primary py-2.5 px-5 text-sm hover:no-underline"
+            >
+              Get Started
+            </Link>
+            <Link href="/login" className="dmoj-btn py-2.5 px-5 text-sm hover:no-underline">
+              Log in
+            </Link>
+            <Link href="/problems" className="dmoj-btn py-2.5 px-5 text-sm hover:no-underline">
+              Kho bài tập →
+            </Link>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-5 border-y border-white/[0.08]">
+          {[
+            { value: "29,600+", label: "Problems indexed" },
+            { value: "5", label: "Judges synced" },
+            { value: "12", label: "Topic categories" },
+            { value: "ICPC 5h", label: "Virtual & Mashup" },
+          ].map((st) => (
+            <div key={st.label}>
+              <div className="text-2xl sm:text-3xl font-semibold text-zinc-100 tabular-nums">
+                {st.value}
+              </div>
+              <div className="text-xs text-zinc-400 mt-1">{st.label}</div>
+            </div>
+          ))}
+        </section>
+
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              icon: Target,
+              title: "Daily Goal & Penalty Rollover",
+              desc: "Đếm bài hợp lệ theo múi giờ, lọc rating tối thiểu chống farm và cộng dồn nợ khi bỏ lỡ.",
+            },
+            {
+              icon: Send,
+              title: "VJudge Remote Submission",
+              desc: "Đọc đề bài trực tiếp trong workspace và nộp code sang Codeforces, AtCoder, CSES, VNOJ.",
+            },
+            {
+              icon: ShieldCheck,
+              title: "ICPC Team & CF Virtual Arena",
+              desc: "Gộp submission cả team, chấm penalty 20 phút, đóng băng bảng điểm giờ cuối và nội suy rank.",
+            },
+          ].map((f) => {
+            const Icon = f.icon;
+            return (
+              <div key={f.title} className="dmoj-card p-5 space-y-2.5">
+                <div className="size-9 rounded-lg bg-[#171a21] border border-white/10 flex items-center justify-center">
+                  <Icon size={18} className="text-sky-400" />
+                </div>
+                <h2 className="font-semibold text-[15px] text-zinc-100 text-balance">{f.title}</h2>
+                <p className="text-zinc-400 text-[13.5px] leading-relaxed text-pretty">{f.desc}</p>
+              </div>
+            );
+          })}
+        </section>
       </div>
     );
   }
 
   return (
-    <div className="space-y-14">
-      {/* HERO SECTION (HooBank Hero.jsx adapted) */}
-      <section className="flex lg:flex-row flex-col items-center gap-10 py-4 relative">
-        <div className="flex-1 flex flex-col items-start">
-          {/* Discount/Status Pill */}
-          <div className="flex flex-row items-center py-2 px-4 bg-discount-gradient border border-white/10 rounded-[12px] mb-4 gap-2.5">
-            <Sparkles size={18} className="text-[#5ce1e6] shrink-0" />
-            {user && goal ? (
-              <p className="text-[13px] sm:text-[14px] text-dimWhite">
+    <div className="space-y-6">
+      {/* Workspace Header */}
+      <section className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+        <div>
+          <h1 className="text-2xl font-semibold text-zinc-100 text-balance">
+            Overview · @{user.username}
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1 text-pretty">
+            {goal ? (
+              <>
                 Hôm nay:{" "}
-                <span className="text-white font-semibold tabular-nums">
+                <span className="text-zinc-100 font-medium tabular-nums">
                   {goal.valid_solved}/{goal.effective_target} bài
                 </span>
                 {goal.carried_debt > 0 && (
-                  <span className="text-rose-400 font-semibold"> (+{goal.carried_debt} nợ)</span>
-                )}{" "}
-                · Streak <span className="text-[#5ce1e6] font-semibold">{goal.current_streak}d</span>
-              </p>
-            ) : (
-              <p className="text-[13px] sm:text-[14px] text-dimWhite">
-                <span className="text-white font-semibold">16,712+</span> Problems ·{" "}
-                <span className="text-white font-semibold">5 Judges</span> · VJudge Auto-Submit
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-row justify-between items-center w-full gap-4">
-            <h1 className="flex-1 font-poppins font-semibold sm:text-[56px] text-[40px] text-white sm:leading-[70px] leading-[50px] tracking-tight">
-              The Next <br className="sm:block hidden" />
-              <span className="text-gradient">Generation</span> <br />
-              CP Trainer.
-            </h1>
-
-            {/* Circular GetStarted / Quick Action Ring */}
-            <Link
-              href={user ? "/virtual" : "/register"}
-              className="hidden sm:flex w-[124px] h-[124px] rounded-full bg-blue-gradient p-[2px] cursor-pointer shrink-0 hover:no-underline hover:scale-105 transition-transform"
-            >
-              <div className="flex flex-col justify-center items-center bg-primary w-full h-full rounded-full">
-                <div className="flex items-center gap-1">
-                  <span className="font-poppins font-medium text-[15px] text-gradient">
-                    {user ? "Arena" : "Get"}
-                  </span>
-                  <ArrowUpRight size={18} className="text-[#5ce1e6]" />
-                </div>
-                <span className="font-poppins font-medium text-[15px] text-gradient">
-                  {user ? "Virtual" : "Started"}
-                </span>
-              </div>
-            </Link>
-          </div>
-
-          <p className="text-dimWhite text-[16px] leading-[28px] max-w-[520px] mt-5">
-            Chẩn đoán chính xác điểm yếu thuật toán bằng mô hình Rasch IRT, đặt mục tiêu phạt cộng dồn mỗi ngày,
-            bắn code thẳng qua <strong className="text-white">VJudge API</strong> và luyện thi ICPC từ xa.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 mt-7">
-            {user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleSyncAll}
-                  disabled={syncing}
-                  className="py-3 px-6 bg-blue-gradient font-poppins font-semibold text-[15px] text-primary rounded-[10px] inline-flex items-center gap-2 hover:opacity-90"
-                >
-                  <RefreshCw size={16} className={syncing ? "animate-spin" : ""} />
-                  {syncing ? "Đang đồng bộ…" : "Sync All Judges"}
-                </button>
-                <Link href="/problems" className="dmoj-btn py-3 px-5 text-[14px] hover:no-underline">
-                  Kho 16,712+ Bài →
-                </Link>
+                  <span className="text-rose-400 font-medium tabular-nums"> (+{goal.carried_debt} nợ)</span>
+                )}
+                {" · "}
+                Streak <span className="text-sky-400 font-medium tabular-nums">{goal.current_streak}d</span>
               </>
             ) : (
-              <>
-                <Link
-                  href="/register"
-                  className="py-3.5 px-7 bg-blue-gradient font-poppins font-semibold text-[16px] text-primary rounded-[10px] hover:no-underline hover:opacity-90"
-                >
-                  Get Started
-                </Link>
-                <Link href="/topics" className="dmoj-btn py-3.5 px-6 text-[15px] hover:no-underline">
-                  <BookOpen size={16} className="text-[#5ce1e6]" /> Topic Knowledge Hub
-                </Link>
-              </>
+              "Theo dõi tiến độ luyện tập, điểm yếu thuật toán và lịch thi đấu."
             )}
-          </div>
-        </div>
-
-        {/* Hero Visual Panel with Ambient Gradients */}
-        <div className="flex-1 w-full relative flex justify-center items-center">
-          <div className="absolute z-[0] w-[45%] h-[40%] top-0 pink__gradient opacity-50 pointer-events-none" />
-          <div className="absolute z-[0] w-[70%] h-[70%] rounded-full white__gradient bottom-10 opacity-20 pointer-events-none" />
-          <div className="absolute z-[0] w-[55%] h-[55%] right-6 bottom-6 blue__gradient opacity-75 pointer-events-none" />
-
-          <div className="relative z-[5] w-full bg-black-gradient-2 border border-white/15 rounded-[22px] p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-400" />
-                <span className="w-3 h-3 rounded-full bg-amber-400" />
-                <span className="w-3 h-3 rounded-full bg-emerald-400" />
-                <span className="ml-2 font-mono text-xs text-dimWhite">
-                  {user ? `fcpc-trainer · @${user.username}` : "fcpc-trainer · live-overview"}
-                </span>
-              </div>
-              <span className="text-[11px] font-mono text-[#5ce1e6] px-2 py-0.5 rounded-full bg-[#5ce1e6]/10 border border-[#5ce1e6]/30">
-                VJUDGE RELAY READY
-              </span>
-            </div>
-
-            {user ? (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-[#090912] border border-white/10 rounded-xl p-3.5">
-                    <div className="text-[11px] text-dimWhite">Daily Goal Progress</div>
-                    <div className="text-2xl font-bold tabular-nums text-white mt-0.5">
-                      {goal ? `${goal.valid_solved}/${goal.effective_target}` : "—"}
-                    </div>
-                    <div className="text-[11px] text-[#5ce1e6] mt-0.5">
-                      {goal?.remaining === 0
-                        ? "Hoàn thành hôm nay"
-                        : goal
-                        ? `Thiếu ${goal.remaining} (phạt +${goal.projected_tomorrow_debt})`
-                        : ""}
-                    </div>
-                  </div>
-                  <div className="bg-[#090912] border border-white/10 rounded-xl p-3.5">
-                    <div className="text-[11px] text-dimWhite">Estimated Ability</div>
-                    <div
-                      className="text-2xl font-bold tabular-nums mt-0.5"
-                      style={{ color: analytics ? getDmojRankColor(analytics.global_ability) : "#5ce1e6" }}
-                    >
-                      {analytics ? Math.round(analytics.global_ability) : "—"}
-                    </div>
-                    <div className="text-[11px] text-dimWhite mt-0.5">
-                      {analytics ? `${analytics.total_unique_solved} unique AC` : "Sync để tính"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="text-xs font-semibold text-dimWhite flex justify-between">
-                    <span>Linked Online Judges</span>
-                    <Link href="/profile" className="text-[#5ce1e6]">Quản lý →</Link>
-                  </div>
-                  {user.handles.length === 0 ? (
-                    <div className="text-xs text-dimWhite bg-[#090912] rounded-xl p-3 border border-white/10">
-                      Chưa gắn handle nào. <Link href="/profile">Vào Profile để liên kết ngay →</Link>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2">
-                      {user.handles.map((h) => (
-                        <div
-                          key={h.id}
-                          className="flex items-center justify-between bg-[#090912] border border-white/10 rounded-xl px-3 py-2 text-xs"
-                        >
-                          <span className="font-medium truncate">{h.platform.toUpperCase()}</span>
-                          <span
-                            className="font-mono font-bold tabular-nums"
-                            style={{ color: getDmojRankColor(h.current_rating) }}
-                          >
-                            {h.current_rating ?? h.handle}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3 text-xs">
-                <div className="bg-[#090912] border border-white/10 rounded-xl p-3.5 font-mono text-dimWhite space-y-1">
-                  <div className="text-[#5ce1e6]">$ fcpc submit --oj CodeForces --prob 1950C</div>
-                  <div>→ Relaying via VJudge API… RunID #4190822</div>
-                  <div className="text-emerald-400">✓ Accepted (46 ms, 1024 KB) · Daily Goal 3/3!</div>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-[#090912] border border-white/10 rounded-xl p-2.5">
-                    <div className="font-bold text-white text-sm">CF + AC</div>
-                    <div className="text-[11px] text-dimWhite">15,500+ bài</div>
-                  </div>
-                  <div className="bg-[#090912] border border-white/10 rounded-xl p-2.5">
-                    <div className="font-bold text-white text-sm">VNOJ + CSES</div>
-                    <div className="text-[11px] text-dimWhite">800+ bài</div>
-                  </div>
-                  <div className="bg-[#090912] border border-white/10 rounded-xl p-2.5">
-                    <div className="font-bold text-white text-sm">LeetCode</div>
-                    <div className="text-[11px] text-dimWhite">412+ bài</div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* STATS BAR (HooBank Stats.jsx) */}
-      <section className="flex flex-row flex-wrap justify-between items-center gap-6 py-4 border-y border-white/[0.08]">
-        {[
-          { value: "16,712+", label: "Problems Indexed" },
-          { value: user && analytics ? String(analytics.total_unique_solved) : "5 Judges", label: user ? "Unique AC Solved" : "Platforms Synced" },
-          { value: user && goal ? `${goal.current_streak}d` : "12 Topics", label: user ? "Goal Streak" : "Curated Wiki Hubs" },
-          { value: "ICPC 5h", label: "Team Virtual & Mashup" },
-        ].map((st) => (
-          <div key={st.label} className="flex items-center gap-3">
-            <h4 className="font-poppins font-semibold sm:text-[34px] text-[26px] text-white tabular-nums">
-              {st.value}
-            </h4>
-            <p className="font-poppins font-normal sm:text-[15px] text-[13px] text-gradient uppercase">
-              {st.label}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      {/* WEAKNESS / FEATURES SPLIT SECTION (HooBank Business.jsx) */}
-      <section className="flex lg:flex-row flex-col gap-10 items-start">
-        <div className="flex-1 space-y-5">
-          <h2 className="font-poppins font-semibold sm:text-[40px] text-[30px] text-white sm:leading-[52px] leading-[40px]">
-            {user ? "Điểm yếu ưu tiên cần " : "You write the code, "}
-            <span className="text-gradient">
-              {user ? "cải thiện ngay." : "we handle the diagnostics."}
-            </span>
-          </h2>
-          <p className="text-dimWhite text-[16px] leading-[28px] max-w-[490px]">
-            {user
-              ? "Hệ thống đối chiếu cả các bài AC lẫn bài WA/TLE trong contest và practice để tìm đúng chủ đề bạn đang bị chững, kèm link tài liệu VNOI Wiki và bài tập vừa sức."
-              : "Không chỉ đếm số bài AC dễ dãi — hệ thống phân tích tỉ lệ WA/TLE, thời gian bỏ trống chủ đề, khóa ngưỡng rating chống farm và tạo Mashup nhắm thẳng điểm yếu."}
           </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href={user ? "/analytics" : "/register"}
-              className="py-3.5 px-6 bg-blue-gradient font-poppins font-semibold text-[15px] text-primary rounded-[10px] hover:no-underline hover:opacity-90"
-            >
-              {user ? "Mở Weakness Analyzer" : "Bắt đầu luyện tập"}
-            </Link>
-            <Link href="/goals" className="dmoj-btn py-3.5 px-5 hover:no-underline">
-              <Flame size={15} className="text-amber-400" /> Daily Goal & Phạt
-            </Link>
-          </div>
         </div>
 
-        <div className="flex-1 w-full flex flex-col gap-4">
-          {user && analytics && analytics.top_weaknesses.length > 0 ? (
-            analytics.top_weaknesses.map((w, idx) => (
-              <div key={w.slug} className="feature-card rounded-[20px] p-5 flex items-start gap-4">
-                <div className="w-[52px] h-[52px] rounded-full bg-dimBlue flex items-center justify-center shrink-0 border border-[#5ce1e6]/25">
-                  <AlertTriangle size={22} className="text-[#5ce1e6]" />
-                </div>
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-semibold text-white text-[16px] truncate">
-                      #{idx + 1} {w.name_vi}
-                    </h4>
-                    <span className="font-mono text-xs text-gradient font-bold tabular-nums">
-                      Est {Math.round(w.ability_estimate)}
-                    </span>
-                  </div>
-                  <p className="text-dimWhite text-[13px]">{w.diagnosis}</p>
-                  <div className="flex gap-4 pt-1 text-xs font-medium">
-                    <Link href={`/topics#${w.slug}`}>Đọc VNOI Wiki →</Link>
-                    <Link href={`/virtual?topic=${w.slug}`}>Tạo Mashup chủ đề →</Link>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            [
-              {
-                icon: Target,
-                title: "Daily Goal & 2x Penalty Rollover",
-                desc: "Đếm bài hợp lệ theo múi giờ, lọc rating tối thiểu chống farm và tự động cộng dồn nợ nhân hệ số nếu bỏ lỡ.",
-              },
-              {
-                icon: Send,
-                title: "VJudge API Remote Submission",
-                desc: "Soạn và bắn code trực tiếp sang Codeforces, AtCoder, CSES, VNOJ từ trình duyệt của bạn, poll verdict realtime.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "ICPC 5h Team & CF Div Virtual",
-                desc: "Gộp submissions của cả team 3 người, tính penalty 20 phút, đóng băng bảng điểm giờ cuối và so rank bảng điểm gốc.",
-              },
-            ].map((f) => {
-              const Icon = f.icon;
-              return (
-                <div key={f.title} className="feature-card rounded-[20px] p-5 flex items-start gap-4">
-                  <div className="w-[52px] h-[52px] rounded-full bg-dimBlue flex items-center justify-center shrink-0 border border-[#5ce1e6]/25">
-                    <Icon size={22} className="text-[#5ce1e6]" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white text-[17px] mb-1">{f.title}</h4>
-                    <p className="text-dimWhite text-[14px] leading-relaxed">{f.desc}</p>
-                  </div>
-                </div>
-              );
-            })
-          )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSyncAll}
+            disabled={syncing}
+            className="dmoj-btn dmoj-btn-primary text-xs py-2 px-3.5"
+          >
+            <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
+            {syncing ? "Đang đồng bộ…" : "Sync All Judges"}
+          </button>
+          <Link href="/problems" className="dmoj-btn text-xs py-2 px-3.5 hover:no-underline">
+            Kho bài tập →
+          </Link>
+          <Link href="/virtual" className="dmoj-btn text-xs py-2 px-3.5 hover:no-underline">
+            <Swords size={13} className="text-sky-400" /> Virtual Arena
+          </Link>
         </div>
       </section>
 
-      {/* HEATMAP & UPCOMING CONTESTS + RECOMMENDATIONS */}
-      {user && (
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="dmoj-card p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-base text-white">365-Day Activity Heatmap</h3>
-                <Link href="/submissions" className="text-xs">Submissions Log →</Link>
-              </div>
-              <ActivityHeatmap days={heatmap} />
-            </div>
+      {/* KPI Row */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link href="/goals" className="dmoj-card p-4 hover:border-white/20 hover:no-underline block">
+          <div className="text-xs text-zinc-400">Daily Goal Progress</div>
+          <div className="text-2xl font-semibold tabular-nums text-zinc-100 mt-1">
+            {goal ? `${goal.valid_solved}/${goal.effective_target}` : "—"}
+          </div>
+          <div className="text-xs text-sky-400 mt-1 tabular-nums">
+            {goal?.remaining === 0
+              ? "Hoàn thành hôm nay"
+              : goal
+              ? `Thiếu ${goal.remaining} (phạt +${goal.projected_tomorrow_debt})`
+              : "Chưa có dữ liệu"}
+          </div>
+        </Link>
 
-            {analytics && analytics.recommendations.length > 0 && (
-              <div className="dmoj-panel overflow-x-auto">
-                <div className="px-4 py-3 border-b border-white/10 font-semibold text-sm flex justify-between items-center">
-                  <span>Bài tập Gợi ý cho Điểm yếu của bạn</span>
-                  <Link href="/problems" className="text-xs font-normal">Xem 16,712+ bài →</Link>
-                </div>
-                <table className="dmoj-table">
-                  <thead>
-                    <tr>
-                      <th>Judge</th>
-                      <th>Problem</th>
-                      <th className="text-right">Rating</th>
-                      <th className="text-right">Submit</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {analytics.recommendations.map((r) => (
-                      <tr key={`${r.problem_id}-${r.target_topic}`}>
-                        <td><PlatformBadge platform={r.platform} /></td>
-                        <td>
-                          <div className="inline-flex items-center gap-1.5 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSubmitTarget({
-                                  platform: r.platform,
-                                  external_id: r.external_id,
-                                  title: r.title,
-                                  url: r.url,
-                                })
-                              }
-                              className="font-medium text-left text-[#5ce1e6] hover:text-[#def9fa]"
-                            >
-                              {r.external_id} — {r.title}
-                            </button>
-                            <a
-                              href={r.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              title="Mở link gốc"
-                              className="text-dimWhite/60 hover:text-white"
-                            >
-                              <ExternalLink size={12} />
-                            </a>
-                          </div>
-                        </td>
-                        <td className="text-right font-mono text-xs tabular-nums">{r.rating ?? "—"}</td>
-                        <td className="text-right">
+        <Link href="/goals" className="dmoj-card p-4 hover:border-white/20 hover:no-underline block">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <Flame size={13} className="text-amber-400" /> Goal Streak
+          </div>
+          <div className="text-2xl font-semibold tabular-nums text-zinc-100 mt-1">
+            {goal ? `${goal.current_streak}d` : "—"}
+          </div>
+          <div className="text-xs text-zinc-400 mt-1 tabular-nums">
+            {goal ? `Mục tiêu gốc: ${goal.base_target}/ngày` : "Cấu hình tại Goals"}
+          </div>
+        </Link>
+
+        <Link href="/analytics" className="dmoj-card p-4 hover:border-white/20 hover:no-underline block">
+          <div className="text-xs text-zinc-400">Estimated Ability</div>
+          <div
+            className="text-2xl font-semibold tabular-nums mt-1"
+            style={{ color: analytics ? getDmojRankColor(analytics.global_ability) : "#38bdf8" }}
+          >
+            {analytics ? Math.round(analytics.global_ability) : "—"}
+          </div>
+          <div className="text-xs text-zinc-400 mt-1 tabular-nums">
+            {analytics ? `${analytics.total_unique_solved} unique AC` : "Sync để tính"}
+          </div>
+        </Link>
+
+        <Link href="/profile" className="dmoj-card p-4 hover:border-white/20 hover:no-underline block">
+          <div className="text-xs text-zinc-400">Linked Judges</div>
+          <div className="text-2xl font-semibold tabular-nums text-zinc-100 mt-1">
+            {user.handles.length}
+          </div>
+          <div className="text-xs text-zinc-400 mt-1 truncate">
+            {user.handles.length > 0
+              ? user.handles.map((h) => h.platform.toUpperCase()).join(" · ")
+              : "Chưa gắn handle"}
+          </div>
+        </Link>
+      </section>
+
+      {/* Main Workspace Grid */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="dmoj-card p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-semibold text-sm text-zinc-100">365-Day Activity Heatmap</h2>
+              <Link href="/submissions" className="text-xs">Submissions Log →</Link>
+            </div>
+            <ActivityHeatmap days={heatmap} />
+          </div>
+
+          {analytics && analytics.recommendations.length > 0 && (
+            <div className="dmoj-panel overflow-x-auto">
+              <div className="px-4 py-3 border-b border-white/10 font-semibold text-sm flex justify-between items-center text-zinc-100">
+                <span>Bài tập gợi ý theo điểm yếu</span>
+                <Link href="/problems" className="text-xs font-normal">Xem kho bài →</Link>
+              </div>
+              <table className="dmoj-table">
+                <thead>
+                  <tr>
+                    <th>Judge</th>
+                    <th>Problem</th>
+                    <th className="text-right">Rating</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analytics.recommendations.map((r) => (
+                    <tr key={`${r.problem_id}-${r.target_topic}`}>
+                      <td><PlatformBadge platform={r.platform} /></td>
+                      <td>
+                        <div className="inline-flex items-center gap-1.5 flex-wrap">
                           <button
                             type="button"
                             onClick={() =>
@@ -516,23 +376,114 @@ export default function HomePage() {
                                 url: r.url,
                               })
                             }
-                            className="dmoj-btn dmoj-btn-primary py-1 px-2.5 text-xs"
+                            className="font-medium text-left text-zinc-100 hover:text-sky-400"
                           >
-                            <Send size={11} /> Submit
+                            {r.external_id} — {r.title}
                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          <a
+                            href={r.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="Mở link gốc"
+                            title="Mở link gốc"
+                            className="text-zinc-500 hover:text-zinc-100"
+                          >
+                            <ExternalLink size={12} />
+                          </a>
+                        </div>
+                      </td>
+                      <td className="text-right font-mono text-xs tabular-nums">{r.rating ?? "—"}</td>
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSubmitTarget({
+                              platform: r.platform,
+                              external_id: r.external_id,
+                              title: r.title,
+                              url: r.url,
+                            })
+                          }
+                          className="dmoj-btn dmoj-btn-primary py-1 px-2.5 text-xs"
+                        >
+                          <Send size={11} /> Submit
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {analytics && analytics.top_weaknesses.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold text-sm text-zinc-100">Chủ đề ưu tiên cải thiện</h2>
+                <Link href="/analytics" className="text-xs">Mở Analytics →</Link>
+              </div>
+              <div className="grid grid-cols-1 gap-3">
+                {analytics.top_weaknesses.map((w, idx) => (
+                  <div key={w.slug} className="dmoj-card p-4 flex items-start gap-3.5">
+                    <div className="size-9 rounded-lg bg-[#171a21] border border-white/10 flex items-center justify-center shrink-0">
+                      <AlertTriangle size={16} className="text-amber-400" />
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-semibold text-zinc-100 text-sm truncate">
+                          #{idx + 1} {w.name_vi}
+                        </h3>
+                        <span className="font-mono text-xs text-sky-400 font-semibold tabular-nums shrink-0">
+                          Est {Math.round(w.ability_estimate)}
+                        </span>
+                      </div>
+                      <p className="text-zinc-400 text-xs text-pretty">{w.diagnosis}</p>
+                      <div className="flex gap-4 pt-1 text-xs font-medium">
+                        <Link href={`/topics#${w.slug}`}>Đọc VNOI Wiki →</Link>
+                        <Link href={`/virtual?topic=${w.slug}`}>Tạo Mashup chủ đề →</Link>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <aside className="space-y-4">
+          <div className="dmoj-card p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="font-semibold text-sm text-zinc-100">Linked Judges</span>
+              <Link href="/profile" className="text-xs">Quản lý →</Link>
+            </div>
+            {user.handles.length === 0 ? (
+              <div className="text-xs text-zinc-400">
+                Chưa gắn handle nào. <Link href="/profile">Vào Profile để liên kết →</Link>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {user.handles.map((h) => (
+                  <div
+                    key={h.id}
+                    className="flex items-center justify-between bg-[#0d0f14] border border-white/10 rounded-lg px-3 py-2 text-xs"
+                  >
+                    <span className="font-medium text-zinc-200 truncate">{h.platform.toUpperCase()}</span>
+                    <span
+                      className="font-mono font-semibold tabular-nums"
+                      style={{ color: getDmojRankColor(h.current_rating) }}
+                    >
+                      {h.current_rating ?? h.handle}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
 
-          <aside className="dmoj-card p-5 space-y-3 h-fit">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <span className="font-semibold text-sm flex items-center gap-2 text-white">
-                <Calendar size={15} className="text-[#5ce1e6]" /> Upcoming Contests
+          <div className="dmoj-card p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="font-semibold text-sm flex items-center gap-2 text-zinc-100">
+                <Calendar size={14} className="text-sky-400" /> Upcoming Contests
               </span>
               <Link href="/contests" className="text-xs">Tất cả →</Link>
             </div>
@@ -541,44 +492,26 @@ export default function HomePage() {
                 <div key={c.id} className="border-b border-white/[0.07] last:border-b-0 pb-2.5 last:pb-0">
                   <div className="flex items-center justify-between mb-1">
                     <PlatformBadge platform={c.platform} />
-                    <span className="font-mono text-[11px] text-dimWhite tabular-nums">
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
                       {formatDuration(c.duration_seconds)}
                     </span>
                   </div>
-                  <a href={c.url} target="_blank" rel="noreferrer" className="font-medium text-white hover:text-[#5ce1e6] block leading-snug">
+                  <a href={c.url} target="_blank" rel="noreferrer" className="font-medium text-zinc-100 hover:text-sky-400 block leading-snug">
                     {c.name}
                   </a>
-                  <div className="text-[11px] text-dimWhite/70 mt-0.5 tabular-nums">
+                  <div className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
                     {new Date(c.start_time).toLocaleString("vi-VN")}
                   </div>
                 </div>
               ))}
               {contests.length === 0 && (
-                <div className="text-dimWhite">
+                <div className="text-zinc-400">
                   Mở <Link href="/contests">Contest Calendar</Link> để làm mới lịch thi.
                 </div>
               )}
             </div>
-          </aside>
-        </section>
-      )}
-
-      {/* CTA BANNER (HooBank CTA.jsx) */}
-      <section className="flex sm:flex-row flex-col justify-between items-center gap-6 sm:px-12 px-6 sm:py-10 py-8 bg-black-gradient-2 border border-white/10 rounded-[20px] shadow-2xl">
-        <div className="space-y-2 max-w-[600px]">
-          <h2 className="font-poppins font-semibold sm:text-[34px] text-[26px] text-white leading-tight">
-            Sẵn sàng vào phòng thi ảo <span className="text-gradient">ICPC & Mashup</span>?
-          </h2>
-          <p className="text-dimWhite text-[15px]">
-            Tự động lọc bài chưa giải cho cả team, kéo submission trực tiếp từ Codeforces, AtCoder, VNOJ và chấm penalty theo luật chuẩn.
-          </p>
-        </div>
-        <Link
-          href="/virtual"
-          className="py-4 px-7 bg-blue-gradient font-poppins font-semibold text-[15px] text-primary rounded-[10px] inline-flex items-center gap-2 shrink-0 hover:no-underline hover:opacity-90"
-        >
-          <Swords size={18} /> Launch Virtual Arena
-        </Link>
+          </div>
+        </aside>
       </section>
 
       {submitTarget && (

@@ -283,7 +283,7 @@ export default function AnalyticsPage() {
                                   url: r.url,
                                 })
                               }
-                              className="font-semibold text-left text-[#5ce1e6] hover:text-[#def9fa]"
+                              className="font-medium text-left text-zinc-100 hover:text-sky-400"
                             >
                               {r.external_id} — {r.title}
                             </button>

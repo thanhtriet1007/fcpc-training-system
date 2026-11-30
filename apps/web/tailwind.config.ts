@@ -9,10 +9,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: "#00040f",
-        secondary: "#00f6ff",
-        dimWhite: "rgba(255, 255, 255, 0.7)",
-        dimBlue: "rgba(9, 151, 124, 0.1)",
+        primary: "#090a0f",
+        secondary: "#38bdf8",
+        dimWhite: "#a1a1aa",
+        dimBlue: "rgba(56, 189, 248, 0.1)",
       },
       fontFamily: {
         poppins: ["var(--font-jakarta)", "sans-serif"],

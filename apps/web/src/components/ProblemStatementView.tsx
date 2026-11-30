@@ -161,7 +161,7 @@ export default function ProblemStatementView({
   if (loading && !data) {
     return (
       <div className="py-12 flex flex-col items-center justify-center gap-3 text-dimWhite">
-        <Loader2 size={24} className="animate-spin text-[#5ce1e6]" />
+        <Loader2 size={24} className="animate-spin text-sky-400" />
         <div className="text-xs">Đang crawl đề bài {platform.toUpperCase()} {externalId}…</div>
       </div>
     );
@@ -232,32 +232,32 @@ export default function ProblemStatementView({
     <div className="space-y-4">
       {/* Header metadata & controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-dimWhite">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
           {data?.time_limit && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 font-mono text-white">
-              <Clock size={11} className="text-[#5ce1e6]" /> {data.time_limit}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 font-mono text-zinc-200 tabular-nums">
+              <Clock size={11} className="text-zinc-400" /> {data.time_limit}
             </span>
           )}
           {data?.memory_limit && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 font-mono text-white">
-              <HardDrive size={11} className="text-[#5ce1e6]" /> {data.memory_limit}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 font-mono text-zinc-200 tabular-nums">
+              <HardDrive size={11} className="text-zinc-400" /> {data.memory_limit}
             </span>
           )}
           {data?.cached && (
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#33bbcf]/15 border border-[#5ce1e6]/30 text-[#7de7eb]"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-zinc-300"
               title="Đề đã được lưu cục bộ trong DB — mở lại không cần mạng"
             >
-              <Database size={11} /> Offline Ready
+              <Database size={11} className="text-emerald-400" /> Offline Ready
             </span>
           )}
-          {data?.source && <span className="text-dimWhite/80 truncate max-w-[260px]">{data.source}</span>}
+          {data?.source && <span className="text-zinc-500 truncate max-w-[260px]">{data.source}</span>}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {data?.versions && data.versions.length > 1 && (
-            <label className="inline-flex items-center gap-1.5 text-[11px] text-dimWhite">
-              <Globe size={12} className="text-[#5ce1e6]" />
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
+              <Globe size={12} className="text-zinc-400" />
               <select
                 value={selectedKey}
                 onChange={(e) => {
@@ -304,7 +304,7 @@ export default function ProblemStatementView({
           {data.sections.map((sec, idx) => (
             <section key={`${idx}-${sec.title}`} className="space-y-2">
               {sec.title && (
-                <h3 className="text-[15px] font-bold text-[#5ce1e6] border-b border-white/[0.08] pb-1">
+                <h3 className="text-[15px] font-semibold text-zinc-100 border-b border-white/[0.08] pb-1">
                   {sec.title}
                 </h3>
               )}
@@ -321,7 +321,7 @@ export default function ProblemStatementView({
       {/* Quick Copy Sample Test Cases */}
       {samples.length > 0 && (
         <div className="pt-3 border-t border-white/10 space-y-2.5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#5ce1e6]">
+          <div className="text-xs font-semibold uppercase text-sky-400">
             Sample Test Cases (Copy nhanh)
           </div>
           <div className="space-y-2.5">
@@ -336,7 +336,7 @@ export default function ProblemStatementView({
                     <button
                       type="button"
                       onClick={() => handleCopy(smp.input, `in-${idx}`)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-[#7de7eb]"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-zinc-300"
                     >
                       {copiedIdx === `in-${idx}` ? <Check size={11} /> : <Copy size={11} />}
                       {copiedIdx === `in-${idx}` ? "Copied" : "Copy"}
@@ -353,7 +353,7 @@ export default function ProblemStatementView({
                       <button
                         type="button"
                         onClick={() => handleCopy(smp.output, `out-${idx}`)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-[#7de7eb]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-zinc-300"
                       >
                         {copiedIdx === `out-${idx}` ? <Check size={11} /> : <Copy size={11} />}
                         {copiedIdx === `out-${idx}` ? "Copied" : "Copy"}

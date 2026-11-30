@@ -171,35 +171,35 @@ export default function ProblemWorkspace({
     <div
       className={
         mode === "modal"
-          ? "bg-black-gradient-2 border border-[#5ce1e6]/30 rounded-[20px] w-full max-w-[1320px] h-[92vh] flex flex-col overflow-hidden shadow-2xl"
-          : "bg-[#090814] border border-white/10 rounded-[20px] w-full flex flex-col overflow-hidden"
+          ? "bg-[#090a0f] border border-white/15 rounded-xl w-full max-w-[1320px] h-[92dvh] flex flex-col overflow-hidden shadow-xl"
+          : "bg-[#090a0f] border border-white/10 rounded-xl w-full flex flex-col overflow-hidden"
       }
     >
       {/* Workspace Header */}
-      <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#11101d] shrink-0">
+      <div className="px-5 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#111318] shrink-0">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             {mode === "page" && (
-              <Link href="/problems" className="text-xs text-dimWhite hover:text-white inline-flex items-center gap-1 mr-1">
+              <Link href="/problems" className="text-xs text-zinc-400 hover:text-zinc-100 inline-flex items-center gap-1 mr-1">
                 <ArrowLeft size={13} /> Kho bài
               </Link>
             )}
             <PlatformBadge platform={problem.platform} />
-            <span className="font-mono text-xs text-dimWhite">{problem.external_id}</span>
+            <span className="font-mono text-xs text-zinc-400">{problem.external_id}</span>
           </div>
-          <h2 className="font-semibold text-[16px] text-white truncate mt-1">
+          <h2 className="font-semibold text-[16px] text-zinc-100 truncate text-balance mt-1">
             {resolvedTitle || problem.external_id}
           </h2>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Mobile View Toggle */}
-          <div className="flex lg:hidden rounded-lg bg-[#090814] p-0.5 border border-white/10 text-xs">
+          <div className="flex lg:hidden rounded-lg bg-[#090a0f] p-0.5 border border-white/10 text-xs">
             <button
               type="button"
               onClick={() => setMobileTab("statement")}
               className={`px-2.5 py-1 rounded-md inline-flex items-center gap-1 ${
-                mobileTab === "statement" ? "bg-blue-gradient text-[#00040f] font-semibold" : "text-dimWhite"
+                mobileTab === "statement" ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400"
               }`}
             >
               <BookOpen size={12} /> Đề bài
@@ -208,7 +208,7 @@ export default function ProblemWorkspace({
               type="button"
               onClick={() => setMobileTab("code")}
               className={`px-2.5 py-1 rounded-md inline-flex items-center gap-1 ${
-                mobileTab === "code" ? "bg-blue-gradient text-[#00040f] font-semibold" : "text-dimWhite"
+                mobileTab === "code" ? "bg-zinc-100 text-zinc-950 font-semibold" : "text-zinc-400"
               }`}
             >
               <Code2 size={12} /> Code
@@ -240,7 +240,7 @@ export default function ProblemWorkspace({
 
       {/* Split-Pane Content */}
       <div
-        className={`grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 bg-[#090814] ${
+        className={`grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 bg-[#090a0f] ${
           mode === "modal" ? "overflow-hidden" : ""
         }`}
       >
@@ -282,7 +282,7 @@ export default function ProblemWorkspace({
                   <div className="font-semibold">{error}</div>
                   <div>
                     Cấu hình Cookie / tài khoản VJudge tại{" "}
-                    <Link href="/profile" onClick={onClose} className="underline font-semibold text-[#5ce1e6]">
+                    <Link href="/profile" onClick={onClose} className="underline font-semibold text-zinc-100 hover:text-sky-400">
                       Profile → Remote Judge Auth
                     </Link>.
                   </div>
@@ -290,14 +290,14 @@ export default function ProblemWorkspace({
               )}
 
               {job && (
-                <div className="bg-discount-gradient border border-[#5ce1e6]/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="bg-[#111318] border border-white/15 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     {job.status === "JUDGING" || job.status === "QUEUED" ? (
-                      <Loader2 size={18} className="animate-spin text-[#5ce1e6]" />
+                      <Loader2 size={18} className="animate-spin text-sky-400" />
                     ) : (
                       <CheckCircle2
                         size={18}
-                        className={job.status === "AC" ? "text-[#5ce1e6]" : "text-rose-400"}
+                        className={job.status === "AC" ? "text-emerald-400" : "text-rose-400"}
                       />
                     )}
                     <div>

@@ -175,7 +175,7 @@ export default function ProfilePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Profile & Remote Judge Auth</h1>
+          <h1 className="text-2xl font-bold text-balance">Profile & Remote Judge Auth</h1>
           <p className="text-[13px] text-[var(--apple-label-secondary)]">
             Liên kết handle để Checker đồng bộ lịch sử và kết nối VJudge / VNOJ Session để bắn code trực tiếp từ app.
           </p>
@@ -225,19 +225,19 @@ export default function ProfilePage() {
                 <h2 className="font-semibold text-[15px]">VJudge Relay Session (Bắn code sang nhiều Judge)</h2>
               </div>
               {vjLinked?.has_session_cookie && (
-                <span className={`${vjSessionValid === false ? "dmoj-badge-wa" : "dmoj-badge-ac"} px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1`}>
+                <span className={`${vjSessionValid === false ? "dmoj-badge-wa" : "dmoj-badge-ac"} px-2 py-0.5 rounded text-[11px] font-semibold inline-flex items-center gap-1`}>
                   <ShieldCheck size={12} /> {vjSessionValid === false ? "Session Expired" : "Session Active"}
                 </span>
               )}
             </div>
             {vjAccounts.length > 0 && (
-              <div className="bg-[#090912] border border-white/10 rounded-xl p-3 text-xs space-y-1">
-                <div className="font-semibold text-[#5ce1e6]">Tài khoản đã Bind trên VJudge:</div>
+              <div className="bg-[#090a0f] border border-white/10 rounded-lg p-3 text-xs space-y-1.5">
+                <div className="font-semibold text-zinc-200">Tài khoản đã Bind trên VJudge:</div>
                 <div className="flex flex-wrap gap-2">
                   {vjAccounts.map((a) => (
                     <span
                       key={`${a.oj}-${a.binding_id}`}
-                      className={`px-2.5 py-1 rounded-full font-mono text-[11px] ${
+                      className={`px-2 py-0.5 rounded font-mono text-[11px] ${
                         a.runtime_status === "READY" ? "dmoj-badge-ac" : "dmoj-badge-tle"
                       }`}
                     >
@@ -271,8 +271,8 @@ export default function ProfilePage() {
                 className="dmoj-input w-full font-mono text-xs"
                 placeholder="JSESSIONID=...; JSESSlONID=..."
               />
-              <p className="text-[11px] text-dimWhite/70 mt-1">
-                Cách lấy Cookie: mở <code className="font-mono">vjudge.net</code> và đăng nhập → nhấn <code className="font-mono">F12</code> → tab <code className="font-mono">Application</code> → <code className="font-mono">Cookies</code> → copy 2 giá trị <code className="font-mono">JSESSIONID</code> và <code className="font-mono">JSESSlONID</code>.
+              <p className="text-[11px] text-zinc-400 mt-1.5">
+                Khuyên dùng: nạp extension <code className="font-mono text-zinc-200">apps/extension</code> vào Chrome/Edge (<code className="font-mono text-zinc-200">chrome://extensions</code> → Developer Mode → Load unpacked) để tự động sync cookie khi đăng nhập <code className="font-mono text-zinc-200">vjudge.net</code> / <code className="font-mono text-zinc-200">oj.vnoi.info</code> mà không cần mở F12. Backend cũng tự ping keep-alive mỗi 15 phút.
               </p>
             </div>
             {vjMsg && <div className="dmoj-badge-ac px-3 py-2 rounded-xl text-xs font-medium">{vjMsg}</div>}
@@ -323,7 +323,7 @@ export default function ProfilePage() {
                             </span>
                           )}
                           {linked.has_session_cookie && (
-                            <span className="dmoj-badge-ac px-2 py-0.5 rounded-full text-[10px] font-semibold">Cookie OK</span>
+                            <span className="dmoj-badge-ac px-2 py-0.5 rounded text-[10px] font-semibold">Cookie OK</span>
                           )}
                           <button type="button" onClick={() => runSync(p.key)} disabled={syncing} className="text-xs underline">
                             Sync riêng

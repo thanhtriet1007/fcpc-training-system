@@ -213,11 +213,11 @@ export default function GoalsPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="dmoj-card p-4">
             <div className="text-xs text-[var(--color-primary50)]">Tiến độ hôm nay ({goal.date})</div>
-            <div className="text-2xl font-bold mt-1">
+            <div className="text-2xl font-bold mt-1 tabular-nums">
               {goal.valid_solved} / {goal.effective_target} bài
             </div>
             <div className="w-full h-2 bg-white/10 rounded mt-2 overflow-hidden">
-              <div className="h-full bg-blue-gradient" style={{ width: `${pct}%` }} />
+              <div className="h-full bg-sky-400" style={{ width: `${pct}%` }} />
             </div>
             <div className="text-[11px] text-[var(--color-primary50)] mt-1">
               Gốc {goal.base_target} + Nợ cũ {goal.carried_debt}

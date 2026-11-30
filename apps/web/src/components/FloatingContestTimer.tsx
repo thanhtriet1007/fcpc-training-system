@@ -63,7 +63,7 @@ export default function FloatingContestTimer() {
     <div
       id="contest-info"
       style={pos ? { left: pos.left, top: pos.top } : { right: 20, bottom: 20 }}
-      className="fixed z-40 w-[250px] bg-black-gradient-2 border border-[#5ce1e6]/40 rounded-[16px] p-3.5 text-xs select-none shadow-2xl"
+      className="fixed z-40 w-[250px] bg-[#111318] border border-white/15 rounded-xl p-3.5 text-xs select-none shadow-lg"
     >
       <div
         onMouseDown={(e) => {
@@ -75,27 +75,27 @@ export default function FloatingContestTimer() {
         }}
         className="flex items-center justify-between cursor-move pb-2 mb-2 border-b border-white/10"
       >
-        <span className="font-semibold text-[11px] uppercase tracking-wider text-[#5ce1e6] flex items-center gap-1.5">
+        <span className="font-semibold text-[11px] uppercase text-sky-400 flex items-center gap-1.5">
           <Clock size={13} /> Live Contest
         </span>
-        <GripHorizontal size={14} className="text-dimWhite" />
+        <GripHorizontal size={14} className="text-zinc-400" />
       </div>
       <div className="space-y-1.5">
-        <div className="font-semibold text-[13px] text-white truncate" title={activeContest.title}>
+        <div className="font-semibold text-[13px] text-zinc-100 truncate" title={activeContest.title}>
           {activeContest.title}
         </div>
         <div className="flex items-center justify-between pt-0.5">
-          <span className="font-mono tabular-nums font-bold text-[18px] text-gradient">
+          <span className="font-mono tabular-nums font-bold text-[18px] text-zinc-100">
             {formatDuration(remaining)}
           </span>
-          <span className="text-[11px] font-medium text-dimWhite tabular-nums">
+          <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
             {activeContest.solved_count ?? 0}/{activeContest.total_problems ?? 0} AC
           </span>
         </div>
         <div className="pt-1">
           <Link
             href={`/virtual/${activeContest.id}`}
-            className="block text-center py-1.5 rounded-[10px] bg-blue-gradient text-[#00040f] font-semibold hover:no-underline"
+            className="block text-center py-1.5 rounded-lg bg-zinc-100 text-zinc-950 font-semibold hover:bg-white hover:no-underline"
           >
             Vào phòng thi →
           </Link>

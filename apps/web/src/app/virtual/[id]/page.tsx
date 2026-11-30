@@ -167,16 +167,16 @@ export default function VirtualRoomPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 text-[11px] font-semibold uppercase rounded-full dmoj-badge-info">
+              <span className="px-2 py-0.5 text-[11px] font-semibold uppercase rounded dmoj-badge-info">
                 {session.mode} · {session.scoring_rule.toUpperCase()}
               </span>
               {snap?.freeze_active && (
-                <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full dmoj-badge-tle inline-flex items-center gap-1">
+                <span className="px-2 py-0.5 text-[11px] font-semibold rounded dmoj-badge-tle inline-flex items-center gap-1">
                   <Snowflake size={12} /> Scoreboard Frozen
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-bold tracking-tight mt-1">{session.title}</h1>
+            <h1 className="text-2xl font-bold text-balance mt-1">{session.title}</h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -283,7 +283,7 @@ export default function VirtualRoomPage() {
                           virtual_session_id: session.id,
                         })
                       }
-                      className="font-semibold text-left text-[#5ce1e6] hover:text-[#def9fa] inline-flex items-center gap-1.5"
+                      className="font-medium text-left text-zinc-100 hover:text-sky-400 inline-flex items-center gap-1.5"
                     >
                       {p.title}
                     </button>
@@ -303,11 +303,11 @@ export default function VirtualRoomPage() {
                   {showTags && <td className="text-right font-mono tabular-nums text-xs">{p.rating ?? "—"}</td>}
                   <td className="text-center">
                     {st?.solved ? (
-                      <span className="dmoj-badge-ac px-2.5 py-0.5 rounded-full font-mono tabular-nums text-xs font-semibold inline-flex items-center gap-1">
+                      <span className="dmoj-badge-ac px-2 py-0.5 rounded font-mono tabular-nums text-xs font-semibold inline-flex items-center gap-1">
                         <Check size={12} /> +{st.wrong_attempts > 0 ? st.wrong_attempts : ""} ({st.ac_minute}m)
                       </span>
                     ) : st && st.wrong_attempts > 0 ? (
-                      <span className="dmoj-badge-wa px-2.5 py-0.5 rounded-full font-mono tabular-nums text-xs font-semibold">
+                      <span className="dmoj-badge-wa px-2 py-0.5 rounded font-mono tabular-nums text-xs font-semibold">
                         -{st.wrong_attempts} ({st.last_verdict})
                       </span>
                     ) : (

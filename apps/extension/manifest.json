@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "FCPC Session Sync",
+  "version": "1.0.0",
+  "description": "One-click and automatic session cookie sync from VJudge and VNOJ to local FCPC Training System.",
+  "permissions": ["cookies", "storage", "tabs"],
+  "host_permissions": [
+    "https://vjudge.net/*",
+    "https://*.vjudge.net/*",
+    "https://oj.vnoi.info/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*",
+    "http://127.0.0.1:3000/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FCPC Session Sync"
+  }
+}

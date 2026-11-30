@@ -10,7 +10,7 @@ from app.adapters.base import NormalizedProblem
 from app.analytics.weakness_engine import recompute_analytics
 from app.db import ensure_utc, get_db
 from app.models import LinkedHandle, RemoteSubmitJob, Submission, User, VirtualSession
-from app.schemas import RemoteSubmitRequest, VjudgeLoginRequest
+from app.schemas import RemoteSubmitRequest, SessionSyncRequest, VjudgeLoginRequest
 from app.security import get_current_user
 from app.services.daily_goal_service import reconcile_daily_goals
 from app.services.sync_service import upsert_problem
@@ -132,6 +132,85 @@ def authenticate_vjudge(
     lh.last_synced_at = datetime.now(timezone.utc)
     db.commit()
     return {"ok": True, "handle": lh.handle, "has_session_cookie": True}
+
+
+@router.post("/session-sync")
+def sync_browser_sessions(
+    payload: SessionSyncRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Receive fresh VJudge / VNOJ cookies from the browser extension without manual copy-paste."""
+    now = datetime.now(timezone.utc)
+    vj_received = False
+    vj_saved = False
+    vj_valid: bool | None = None
+    vnoj_received = False
+    vnoj_saved = False
+
+    if payload.vjudge_cookie:
+        cleaned_vj = vjudge._clean_cookie(payload.vjudge_cookie)
+        if cleaned_vj:
+            vj_received = True
+            check = vjudge.keepalive_vjudge_session(cleaned_vj)
+            vj_valid = bool(check.get("session_valid"))
+            final_cookie = check.get("updated_cookie") or cleaned_vj
+            lh = _get_handle(db, user.id, "vjudge")
+            # Do not overwrite an existing cookie with an unauthenticated/partial cookie (e.g. cf_clearance only)
+            if vj_valid or lh is None or not lh.session_cookie:
+                if lh is None:
+                    lh = LinkedHandle(
+                        user_id=user.id,
+                        platform="vjudge",
+                        handle=(payload.vjudge_username or user.username).strip(),
+                    )
+                    db.add(lh)
+                elif payload.vjudge_username and payload.vjudge_username.strip():
+                    lh.handle = payload.vjudge_username.strip()
+                lh.session_cookie = final_cookie
+                lh.last_sync_status = "ok" if vj_valid else "expired"
+                lh.last_sync_error = None if vj_valid else "VJudge cookie chưa đăng nhập hoặc đã hết hạn."
+                lh.last_synced_at = now
+                vj_saved = True
+
+    if payload.vnoj_cookie:
+        cleaned_vnoj = payload.vnoj_cookie.strip()
+        if cleaned_vnoj:
+            vnoj_received = True
+            lh_vnoj = _get_handle(db, user.id, "vnoj")
+            if lh_vnoj is None:
+                lh_vnoj = LinkedHandle(user_id=user.id, platform="vnoj", handle=user.username)
+                db.add(lh_vnoj)
+            lh_vnoj.session_cookie = cleaned_vnoj
+            lh_vnoj.last_sync_status = "ok"
+            lh_vnoj.last_sync_error = None
+            lh_vnoj.last_synced_at = now
+            vnoj_saved = True
+
+    if not vj_received and not vnoj_received:
+        raise HTTPException(status_code=400, detail="Không có cookie VJudge hoặc VNOJ nào được gửi lên.")
+
+    db.commit()
+    return {"ok": True, "vjudge_saved": vj_saved, "vjudge_valid": vj_valid, "vnoj_saved": vnoj_saved}
+
+
+@router.post("/vjudge/keepalive")
+def trigger_vjudge_keepalive(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Ping VJudge now to keep the stored session alive and capture rotated cookies."""
+    lh = _get_handle(db, user.id, "vjudge")
+    if not lh or not lh.session_cookie:
+        return {"session_valid": False, "has_cookie": False}
+    res = vjudge.keepalive_vjudge_session(lh.session_cookie)
+    if res.get("updated_cookie"):
+        lh.session_cookie = res["updated_cookie"]
+    lh.last_sync_status = "ok" if res.get("session_valid") else "expired"
+    lh.last_sync_error = None if res.get("session_valid") else "VJudge session expired"
+    lh.last_synced_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"session_valid": bool(res.get("session_valid")), "has_cookie": True}
 
 
 @router.post("/remote", status_code=201)

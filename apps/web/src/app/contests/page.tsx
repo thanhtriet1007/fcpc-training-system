@@ -115,8 +115,8 @@ export default function ContestsPage() {
               onClick={() => setStatus(tab.k)}
               className={`px-3 py-1.5 font-semibold ${
                 status === tab.k
-                  ? "bg-blue-gradient text-[#00040f]"
-                  : "bg-[#11101d] text-white"
+                  ? "bg-zinc-100 text-zinc-950"
+                  : "bg-[#111318] text-zinc-300"
               }`}
             >
               {tab.label}
@@ -199,7 +199,7 @@ export default function ContestsPage() {
                           LIVE · còn {formatDuration(diffEnd)}
                         </span>
                       ) : c.state === "UPCOMING" ? (
-                        <span className="font-bold text-[#5ce1e6]">
+                        <span className="font-semibold text-sky-400 tabular-nums">
                           {days > 0 ? `${days}d ` : ""}
                           {formatDuration(diffStart % 86400)}
                         </span>

@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FCPC Judge — Next-Gen Competitive Programming Trainer",
+  title: "FCPC Judge — Competitive Programming Trainer",
   description:
     "Hệ thống luyện tập Competitive Programming cá nhân & đội tuyển ICPC: nộp bài trực tiếp qua VJudge API, phân tích điểm yếu, Daily Goal phạt cộng dồn, Contest Calendar & Virtual Arena.",
 };
@@ -33,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" data-theme="dark" className={`${jakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-primary text-white font-sans">
+      <body className="min-h-dvh bg-primary text-zinc-100 font-sans">
         <AuthProvider>
           <AppShell>{children}</AppShell>
           <FloatingContestTimer />

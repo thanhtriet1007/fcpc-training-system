@@ -663,3 +663,47 @@ def test_problem_statement_crawl_sanitize_cache(client: TestClient, db_session, 
     assert "$1 \\leq j \\leq N$" in ac_html
 
 
+def test_session_sync_and_cookie_rotation(client: TestClient, monkeypatch):
+    import httpx
+    from app.adapters.vjudge import _merge_cookie_str
+
+    jar = httpx.Cookies()
+    jar.set("JSESSIONID", "new_token")
+    merged = _merge_cookie_str("JSESSIONID=old_token; JSESSlONID=keep_me", jar)
+    assert "JSESSIONID=new_token" in merged
+    assert "JSESSlONID=keep_me" in merged
+
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "username": "sync_user",
+            "email": "sync_user@example.com",
+            "password": "password123",
+        },
+    )
+    assert reg.status_code == 201
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+
+    monkeypatch.setattr(
+        "app.adapters.vjudge.keepalive_vjudge_session",
+        lambda cookie_str: {"session_valid": True, "updated_cookie": f"{cookie_str}; rotated=1"},
+    )
+
+    resp = client.post(
+        "/api/submit/session-sync",
+        headers=headers,
+        json={"vjudge_cookie": "JSESSIONID=abc123", "vnoj_cookie": "sessionid=vnoj_xyz"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["ok"] is True
+    assert body["vjudge_saved"] is True
+    assert body["vjudge_valid"] is True
+    assert body["vnoj_saved"] is True
+
+    ka = client.post("/api/submit/vjudge/keepalive", headers=headers)
+    assert ka.status_code == 200
+    assert ka.json()["session_valid"] is True
+
+
+

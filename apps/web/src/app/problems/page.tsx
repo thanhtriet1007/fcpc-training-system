@@ -134,10 +134,10 @@ export default function ProblemsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight tabular-nums">
+          <h1 className="text-2xl font-bold text-balance tabular-nums">
             Problem Archive ({total.toLocaleString("en-US")})
           </h1>
-          <p className="text-[13px] text-[var(--apple-label-secondary)]">
+          <p className="text-[13px] text-[var(--apple-label-secondary)] text-pretty">
             Tổng hợp bài từ Codeforces, AtCoder, LeetCode, VNOJ & CSES — bấm <strong>Submit</strong> để bắn code trực tiếp.
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function ProblemsPage() {
           disabled={importing}
           className="dmoj-btn dmoj-btn-primary"
         >
-          <DownloadCloud size={15} className={importing ? "animate-pulse" : ""} />
+          <DownloadCloud size={15} />
           {importing ? "Đang kéo toàn bộ kho bài…" : "Nạp toàn bộ kho bài (CF/AC/LC/VNOJ/CSES)"}
         </button>
       </div>
@@ -165,10 +165,10 @@ export default function ProblemsPage() {
               setPlatform("all");
               setPage(1);
             }}
-            className={`px-3 py-1 rounded-full font-semibold border transition-colors ${
+            className={`px-3 py-1 rounded-md font-medium border transition-colors ${
               platform === "all"
-                ? "bg-[var(--apple-accent)] text-white border-transparent"
-                : "bg-[var(--apple-surface)] border-[var(--apple-separator)]"
+                ? "bg-zinc-100 text-zinc-950 border-zinc-100"
+                : "bg-[#111318] text-zinc-300 border-white/10 hover:border-white/20"
             }`}
           >
             Tất cả ({Object.values(platformCounts).reduce((a, b) => a + b, 0).toLocaleString("en-US")})
@@ -183,10 +183,10 @@ export default function ProblemsPage() {
                   setPlatform(plat);
                   setPage(1);
                 }}
-                className={`px-3 py-1 rounded-full font-semibold border tabular-nums transition-colors ${
+                className={`px-3 py-1 rounded-md font-medium border tabular-nums transition-colors ${
                   platform === plat
-                    ? "bg-[var(--apple-accent)] text-white border-transparent"
-                    : "bg-[var(--apple-surface)] border-[var(--apple-separator)]"
+                    ? "bg-zinc-100 text-zinc-950 border-zinc-100"
+                    : "bg-[#111318] text-zinc-300 border-white/10 hover:border-white/20"
                 }`}
               >
                 {plat.toUpperCase()} ({cnt.toLocaleString("en-US")})
@@ -246,9 +246,9 @@ export default function ProblemsPage() {
                                 url: p.url,
                               })
                             }
-                            className="font-semibold text-left text-[#5ce1e6] hover:text-[#def9fa] inline-flex items-center gap-1.5"
+                            className="font-medium text-left text-zinc-100 hover:text-sky-400 inline-flex items-center gap-1.5"
                           >
-                            <span className="font-mono text-xs text-[var(--apple-label-secondary)] tabular-nums">
+                            <span className="font-mono text-xs text-zinc-400 tabular-nums">
                               {p.external_id}
                             </span>
                             <span>{p.title}</span>
@@ -257,8 +257,9 @@ export default function ProblemsPage() {
                             href={p.url}
                             target="_blank"
                             rel="noreferrer"
+                            aria-label="Mở link gốc"
                             title="Mở link gốc"
-                            className="text-dimWhite/60 hover:text-white"
+                            className="text-zinc-500 hover:text-zinc-100"
                           >
                             <ExternalLink size={12} />
                           </a>
@@ -269,7 +270,7 @@ export default function ProblemsPage() {
                           {(p.tags || []).slice(0, 2).map((t) => (
                             <span
                               key={t}
-                              className="px-2 py-0.5 rounded-full bg-[var(--apple-surface-secondary)] text-[11px] text-[var(--apple-label-secondary)]"
+                              className="px-2 py-0.5 rounded bg-white/[0.05] text-[11px] text-zinc-400"
                             >
                               {t}
                             </span>

@@ -205,6 +205,41 @@ def fetch_submissions(username: str, cookie_str: str | None = None, limit: int =
     return out
 
 
+def _merge_cookie_str(existing_cookie: str, response_cookies: httpx.Cookies) -> str:
+    """Merge Set-Cookie updates from an HTTP response into an existing Cookie header string."""
+    jar: dict[str, str] = {}
+    for part in existing_cookie.split(";"):
+        part = part.strip()
+        if "=" in part:
+            k, v = part.split("=", 1)
+            jar[k.strip()] = v.strip()
+    changed = False
+    for k, v in response_cookies.items():
+        if v and jar.get(k) != v:
+            jar[k] = v
+            changed = True
+    if not changed:
+        return existing_cookie
+    return "; ".join(f"{k}={v}" for k, v in jar.items())
+
+
+def keepalive_vjudge_session(cookie_str: str) -> dict[str, Any]:
+    """Ping VJudge /user/checkLogInStatus to verify & keep session alive and capture rotated Set-Cookie values."""
+    cleaned = _clean_cookie(cookie_str)
+    if not cleaned:
+        return {"session_valid": False, "updated_cookie": None}
+    with httpx.Client(timeout=15.0, headers=_build_headers(cleaned), follow_redirects=False) as client:
+        resp = client.get(f"{VJUDGE_BASE}/user/checkLogInStatus")
+        if resp.status_code != 200:
+            return {"session_valid": False, "updated_cookie": None}
+        is_logged_in = resp.text.strip().lower() == "true"
+        merged = _merge_cookie_str(cleaned, resp.cookies)
+        return {
+            "session_valid": is_logged_in,
+            "updated_cookie": merged if (is_logged_in and merged != cleaned) else None,
+        }
+
+
 def fetch_remote_accounts(cookie_str: str, oj: str | None = None) -> dict[str, Any]:
     """Query vjudge.net/user/remoteAccounts/list to verify session & get bound remote OJ accounts."""
     params = {"oj": normalize_oj_name(oj)} if oj else {}
@@ -215,6 +250,8 @@ def fetch_remote_accounts(cookie_str: str, oj: str | None = None) -> dict[str, A
         if resp.status_code != 200:
             return {"session_valid": False, "groups": {}}
         data = resp.json()
+    if not isinstance(data, dict) or data.get("errorKey") or "groups" not in data:
+        return {"session_valid": False, "groups": {}}
     return {
         "session_valid": bool(data.get("sessionUnlocked", True)),
         "groups": data.get("groups") or {},

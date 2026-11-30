@@ -18,21 +18,8 @@ export function PlatformBadge({ platform }: { platform: string }) {
       ? "VJudge"
       : p.toUpperCase();
 
-  const colors: Record<string, string> = {
-    codeforces: "bg-sky-500/15 text-sky-300 border border-sky-400/30",
-    atcoder: "bg-slate-400/15 text-slate-200 border border-slate-400/30",
-    leetcode: "bg-amber-500/15 text-amber-300 border border-amber-400/30",
-    vnoj: "bg-rose-500/15 text-rose-300 border border-rose-400/30",
-    cses: "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30",
-    vjudge: "bg-violet-500/15 text-violet-300 border border-violet-400/30",
-  };
-
   return (
-    <span
-      className={`inline-flex items-center px-2.5 py-0.5 text-[11px] font-semibold rounded-full ${
-        colors[p] || "dmoj-badge-info"
-      }`}
-    >
+    <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-white/[0.04] text-zinc-300 border border-white/10">
       {label}
     </span>
   );
@@ -62,7 +49,7 @@ export function VerdictBadge({ verdict }: { verdict: string }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-mono font-semibold rounded-full tabular-nums ${cls}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-semibold rounded tabular-nums ${cls}`}
     >
       <Icon size={11} />
       {v}

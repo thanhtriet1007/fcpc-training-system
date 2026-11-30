@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI, Request
@@ -5,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import inspect, select, text
 
+from app.adapters import vjudge
 from app.config import settings
 from app.db import Base, SessionLocal, engine
 from app.models import LinkedHandle, User
@@ -49,6 +51,31 @@ def _scheduled_background_tick() -> None:
         db.close()
 
 
+def _scheduled_session_keepalive() -> None:
+    db = SessionLocal()
+    try:
+        handles = db.scalars(
+            select(LinkedHandle).where(
+                LinkedHandle.platform == "vjudge",
+                LinkedHandle.session_cookie.is_not(None),
+            )
+        ).all()
+        for lh in handles:
+            if not lh.session_cookie:
+                continue
+            res = vjudge.keepalive_vjudge_session(lh.session_cookie)
+            if res.get("updated_cookie"):
+                lh.session_cookie = res["updated_cookie"]
+            lh.last_sync_status = "ok" if res.get("session_valid") else "expired"
+            lh.last_sync_error = None if res.get("session_valid") else "VJudge session expired"
+            lh.last_synced_at = datetime.now(timezone.utc)
+        db.commit()
+    except Exception:
+        pass
+    finally:
+        db.close()
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
@@ -61,6 +88,7 @@ async def lifespan(_: FastAPI):
 
     scheduler = BackgroundScheduler()
     scheduler.add_job(_scheduled_background_tick, "interval", minutes=30, id="periodic_sync")
+    scheduler.add_job(_scheduled_session_keepalive, "interval", minutes=15, id="session_keepalive")
     scheduler.start()
     try:
         yield
@@ -78,6 +106,7 @@ origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"^(chrome|moz|edge)-extension://.*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

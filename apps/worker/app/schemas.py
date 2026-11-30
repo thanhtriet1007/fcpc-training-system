@@ -44,6 +44,12 @@ class VjudgeLoginRequest(BaseModel):
     session_cookie: str | None = None  # optional JSESSIONID cookie from browser if CF/Turnstile enabled
 
 
+class SessionSyncRequest(BaseModel):
+    vjudge_cookie: str | None = None
+    vjudge_username: str | None = None
+    vnoj_cookie: str | None = None
+
+
 class UpdatePreferencesRequest(BaseModel):
     display_name: str | None = None
     timezone: str | None = None

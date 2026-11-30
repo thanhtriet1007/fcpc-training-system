@@ -92,7 +92,7 @@ export default function TopicsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-primary25)] pb-3">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <BookOpen size={20} className="text-[#5ce1e6]" />
+            <BookOpen size={20} className="text-sky-400" />
             Topic Knowledge Hub (Kho Tài Liệu Thuật Toán)
           </h1>
           <p className="text-xs text-[var(--color-primary50)]">

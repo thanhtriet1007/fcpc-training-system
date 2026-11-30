@@ -128,7 +128,7 @@ export default function SubmissionsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Submissions & Remote Submit</h1>
+          <h1 className="text-2xl font-bold text-balance">Submissions & Remote Submit</h1>
           <p className="text-[13px] text-[var(--apple-label-secondary)]">
             Nộp code trực tiếp sang các Online Judge qua VJudge API hoặc xem lịch sử bài đã sync.
           </p>
@@ -314,7 +314,7 @@ export default function SubmissionsPage() {
                             url: s.problem.url,
                           })
                         }
-                        className="font-semibold text-left text-[#5ce1e6] hover:text-[#def9fa]"
+                        className="font-medium text-left text-zinc-100 hover:text-sky-400"
                       >
                         {s.problem.external_id} — {s.problem.title}
                       </button>

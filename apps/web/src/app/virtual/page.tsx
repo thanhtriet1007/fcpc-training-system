@@ -230,7 +230,7 @@ function VirtualLobbyContent() {
           {/* Shared Team Handles */}
           <div className="dmoj-panel p-3 space-y-2">
             <div className="text-xs font-bold flex items-center gap-1.5">
-              <Users size={14} className="text-[#5ce1e6]" />
+              <Users size={14} className="text-sky-400" />
               Team Handles (tùy chọn — gộp submission của cả team khi thi nhóm & chống trùng đề)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -420,7 +420,7 @@ function VirtualLobbyContent() {
                 <Link
                   key={s.id}
                   href={`/virtual/${s.id}`}
-                  className="block dmoj-panel p-2.5 hover:border-[#5ce1e6]/50 no-underline"
+                  className="block dmoj-panel p-2.5 hover:border-white/25 no-underline"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-xs truncate text-[var(--color-link75)]">{s.title}</span>

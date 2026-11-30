@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FCPC Session Sync</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 14px;
+        background: #090a0f;
+        color: #f4f4f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+      .logo {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: #f4f4f5;
+        color: #090a0f;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        background: #111318;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        color: #a1a1aa;
+        margin-bottom: 4px;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #0d0f14;
+        color: #f4f4f5;
+        font-size: 12.5px;
+        margin-bottom: 9px;
+      }
+      input:focus {
+        outline: 1px solid #38bdf8;
+        border-color: #38bdf8;
+      }
+      .btn {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #171a21;
+        color: #f4f4f5;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: #f4f4f5;
+        color: #090a0f;
+        border-color: #f4f4f5;
+        font-weight: 600;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .muted {
+        color: #a1a1aa;
+        font-size: 11.5px;
+      }
+      .status {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 7px;
+        font-size: 11.5px;
+        display: none;
+      }
+      .status.ok {
+        display: block;
+        background: rgba(52, 211, 153, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        color: #6ee7b7;
+      }
+      .status.err {
+        display: block;
+        background: rgba(251, 113, 133, 0.14);
+        border: 1px solid rgba(251, 113, 133, 0.28);
+        color: #fda4af;
+      }
+      .link-btn {
+        background: none;
+        border: none;
+        color: #a1a1aa;
+        font-size: 11px;
+        cursor: pointer;
+        padding: 0;
+      }
+      .link-btn:hover {
+        color: #f4f4f5;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand">
+        <span class="logo">FC</span>
+        <span>FCPC Session Sync</span>
+      </div>
+      <button id="logoutBtn" class="link-btn hidden" type="button">Sign out</button>
+    </div>
+
+    <div id="loginView" class="card hidden">
+      <form id="loginForm">
+        <label for="apiBaseInput">Backend URL</label>
+        <input id="apiBaseInput" type="text" value="http://127.0.0.1:8000" required />
+        <label for="identInput">FCPC Username / Email</label>
+        <input id="identInput" type="text" placeholder="trie" required />
+        <label for="passInput">Password</label>
+        <input id="passInput" type="password" required />
+        <button id="loginBtn" class="btn btn-primary" type="submit">Kết nối tài khoản FCPC</button>
+      </form>
+    </div>
+
+    <div id="syncView" class="card hidden">
+      <div class="row" style="margin-bottom: 10px">
+        <span>Tài khoản: <strong id="userLabel">-</strong></span>
+        <span class="muted" id="lastSyncLabel">Chưa sync</span>
+      </div>
+      <label class="row" style="margin-bottom: 12px; color: #d4d4d8; font-size: 12px; cursor: pointer">
+        <span>Tự động sync khi đăng nhập VJudge/VNOJ</span>
+        <input id="autoSyncToggle" type="checkbox" checked />
+      </label>
+      <button id="syncNowBtn" class="btn btn-primary" type="button">Sync VJudge &amp; VNOJ Now</button>
+    </div>
+
+    <div id="statusBox" class="status"></div>
+
+    <script src="sync-core.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
