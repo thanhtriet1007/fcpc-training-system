@@ -115,14 +115,14 @@ python -m venv .venv
 # Install dependencies
 pip install -r requirements.txt
 
-# Copy environment file and edit as needed
-copy ..\..\\.env.example ..\..\\.env
+# Copy environment file and edit as needed (optional for local SQLite dev)
+copy ..\..\.env.example ..\..\.env
 
 # Start the development server
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-The backend will initialize the SQLite database at the path specified by `DATABASE_URL` on first startup. Schema migrations (adding new columns) are applied automatically in `main.py` via `_ensure_schema_migrations()`.
+The backend will initialize the SQLite database at the path specified by `DATABASE_URL` on first startup. Without a `.env` file, it defaults to `apps/worker/fcpc_dev.db`. Schema migrations (adding new columns) are applied automatically in `main.py` via `_ensure_schema_migrations()`.
 
 ### 3.2 Frontend
 
@@ -144,10 +144,10 @@ After starting the backend, trigger a full problem catalog import via the API:
 
 ```bash
 # Import all platforms (may take several minutes)
-curl -X POST http://localhost:8000/api/sync/import-catalog
+curl -X POST http://localhost:8000/api/problems/refresh
 
-# Or import a specific platform
-curl -X POST "http://localhost:8000/api/sync/import-catalog?platform=codeforces"
+# Or import specific platforms (comma-separated)
+curl -X POST "http://localhost:8000/api/problems/refresh?platforms=codeforces,atcoder"
 ```
 
 Supported platforms for catalog import: `codeforces`, `atcoder`, `leetcode`, `vnoj`, `cses`.
@@ -198,16 +198,16 @@ Supported platforms and fetch mechanisms:
 | VJudge | `solveDetail` and `status` endpoints with session cookie |
 | VNOJ (`oj.vnoi.info`) | HTML scraper + manual fallback |
 
-Synchronization is triggered manually from the Goals page ("Sync Now" button) or via the `POST /api/sync/submissions` endpoint. The sync engine deduplicates submissions by `(platform, verdict, problem_external_id)` and updates the user's daily goal progress for the current day.
+Synchronization is triggered manually from the Goals page ("Sync Now" button), via `POST /api/sync/run`, or automatically every 30 minutes via the background scheduler. The sync engine deduplicates submissions by `(user_id, platform, external_sub_id)` and updates the user's daily goal progress and weakness analytics.
 
 ### 5.2 Daily Goal and Penalty Engine
 
 Each user defines a daily problem-solving goal consisting of:
 
-- A target number of accepted solutions per day (`daily_target`).
-- A minimum problem rating (`min_rating`) to filter out trivially easy problems.
-- A list of weekly rest days (e.g., Sunday) on which no goal is enforced.
-- A configurable penalty multiplier for missed days.
+- A base target number of accepted solutions per day (`base_target`).
+- Minimum problem ratings per judge (`min_rating_cf`, `min_rating_atcoder`) and eligibility flags (`allow_leetcode_medium_plus`, `allow_vnoj_any`) to filter out trivially easy problems.
+- Rest day toggles (`POST /api/goals/rest-day`) to mark today as a rest day without breaking the streak.
+- A configurable penalty multiplier (`penalty_multiplier`) and optional debt cap (`max_debt_cap`) for missed days.
 
 **Penalty accumulation model:** If a user fails to meet the daily target, the deficit (called `carried_debt`) carries forward to the next non-rest day, multiplied by the configured penalty coefficient. This continues until the debt is cleared. The debt chain is recomputed from scratch on every reconciliation pass to ensure correctness regardless of how many times the backend is restarted or how long it has been offline.
 
@@ -302,63 +302,86 @@ All endpoints are prefixed with `/api`. Authentication is performed via a Bearer
 | POST | `/api/auth/register` | Create a new user account. |
 | POST | `/api/auth/login` | Authenticate and receive a JWT token. |
 | GET | `/api/auth/me` | Return the authenticated user's profile. |
-| PUT | `/api/auth/profile` | Update handle, avatar, or VJudge session cookie. |
+| PATCH | `/api/auth/preferences` | Update display name, timezone, or theme preference. |
+| PUT | `/api/auth/handles` | Update linked judge handles and optional session cookies. |
 
 ### Problems
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/problems` | List problems with pagination. Query params: `platform`, `topic`, `page`, `limit`, `hide_solved`. |
-| GET | `/api/problems/{platform}/{external_id}` | Get metadata for a single problem. |
+| GET | `/api/problems` | List problems with pagination and filters. Query params: `search`, `platform`, `topic`, `min_rating`, `max_rating`, `include_unrated`, `hide_solved`, `pick_random`, `limit`, `offset`. |
 | GET | `/api/problems/{platform}/{external_id}/statement` | Fetch or return cached problem statement. Query params: `refresh` (bool), `desc_key` (VJudge description key). |
+| POST | `/api/problems/refresh` | Import or refresh the problem catalog. Query param: `platforms` (comma-separated). |
 
 ### Submissions and Sync
 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/submissions` | List the user's submission history. |
-| POST | `/api/submit` | Submit code to a remote judge via VJudge. |
-| POST | `/api/sync/submissions` | Trigger a submission history sync for the authenticated user. |
-| POST | `/api/sync/import-catalog` | Import or refresh the problem catalog. Query param: `platform`. |
+| POST | `/api/sync/run` | Trigger a submission history sync for the authenticated user. Query param: `platform`. |
+| POST | `/api/sync/manual` | Record a manual submission override. |
+
+### Remote Submission (VJudge / VNOJ)
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/submit/vjudge/auth` | Authenticate VJudge via credentials or session cookie. |
+| GET | `/api/submit/vjudge/remote-ojs` | List supported remote judges on VJudge. |
+| GET | `/api/submit/vjudge/remote-accounts` | Check linked VJudge remote judge bindings. |
+| GET | `/api/submit/vjudge/problem/{oj}/{prob_code}` | Fetch problem statement metadata directly from VJudge. |
+| GET | `/api/submit/vjudge/solve-detail/{username}` | Fetch solved/attempted sets for a VJudge username. |
+| POST | `/api/submit/remote` | Submit code to a remote judge (`vjudge` or `vnoj_direct`). |
+| GET | `/api/submit/jobs` | List recent remote submit jobs. |
+| GET | `/api/submit/jobs/{job_id}/poll` | Poll verdict status for a remote submit job. |
 
 ### Goals
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/goals/config` | Get the user's current daily goal configuration. |
-| PUT | `/api/goals/config` | Update daily goal configuration. |
 | GET | `/api/goals/today` | Get today's goal progress, including debt and streak. |
-| GET | `/api/goals/history` | Get the full daily goal log (used for the heatmap). |
-| POST | `/api/goals/rest-day` | Toggle a weekday as a rest day. |
+| PUT | `/api/goals/config` | Update daily goal configuration. |
+| GET | `/api/goals/history` | Get the daily goal log history. Query param: `limit`. |
+| GET | `/api/goals/heatmap` | Get 365-day activity heatmap data. Query param: `days`. |
+| POST | `/api/goals/rest-day` | Toggle today as a rest day. |
 
 ### Analytics
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/analytics/weakness` | Return per-topic ability scores, bottleneck ratings, and recommended problems. |
-| GET | `/api/analytics/stats` | Return aggregate statistics (total solved, by platform, by rating range). |
+| GET | `/api/analytics/overview` | Return global ability, per-topic mastery, rating buckets, top weaknesses, and recommended problems. |
+| GET | `/api/analytics/mistakes` | List the user's mistake notes. |
+| POST | `/api/analytics/mistakes` | Create a mistake note for a problem. |
+| DELETE | `/api/analytics/mistakes/{note_id}` | Delete a mistake note. |
 
 ### Contests
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/contests` | List upcoming contests from all configured sources. |
+| GET | `/api/contests` | List contests from configured sources. Query params: `platform`, `status` (`upcoming`, `past`, `all`). |
+| POST | `/api/contests/refresh` | Force refresh the contest calendar. |
+| GET | `/api/contests/cf-past` | List past Codeforces contests for virtual replay. |
+| POST | `/api/contests/{contest_id}/bookmark` | Toggle bookmark on a contest. |
+| GET | `/api/contests/{contest_id}/ics` | Download an `.ics` calendar file for a contest. |
 
 ### Virtual Arena
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/api/arena/create` | Create a new virtual contest session. |
-| GET | `/api/arena/{id}` | Get the current state of a virtual contest session. |
-| POST | `/api/arena/{id}/submit` | Record a submission within a virtual contest. |
-| POST | `/api/arena/{id}/finish` | End the virtual contest and compute final standings. |
+| POST | `/api/virtual/mashup` | Create a new Mashup virtual contest session. |
+| POST | `/api/virtual/cf-import` | Create a virtual contest from a past Codeforces round. |
+| POST | `/api/virtual/icpc-create` | Create an ICPC-style virtual contest session. |
+| GET | `/api/virtual/sessions` | List the user's virtual contest sessions. |
+| GET | `/api/virtual/sessions/{session_id}` | Get the current state of a virtual contest session. |
+| POST | `/api/virtual/sessions/{session_id}/check` | Re-check submissions and update virtual scoreboard. |
+| POST | `/api/virtual/sessions/{session_id}/finish` | End the virtual contest and compute final standings. |
 
 ### Topics
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/topics` | List all topic categories with linked resources. |
-| PUT | `/api/topics/{id}/notes` | Update personal notes for a topic. |
+| GET | `/api/topics` | List all topic categories with curated and custom articles and user mastery. |
+| POST | `/api/topics/{slug}/articles` | Add a custom article/note link to a topic category. |
+| DELETE | `/api/topics/articles/{article_id}` | Delete a custom article link. |
 
 ---
 
@@ -370,14 +393,19 @@ Key tables:
 
 | Table | Description |
 |---|---|
-| `users` | User accounts, hashed passwords, judge handles, VJudge session cookie. |
-| `problems` | Problem metadata: platform, external ID, title, rating, topic tags, `statement_json`, `statement_updated_at`. |
+| `users` | User accounts, hashed passwords, display name, timezone, and theme preference. |
+| `linked_handles` | Per-user linked online judge handles, sync status, and optional session cookies. |
+| `problems` | Problem metadata: platform, external ID, title, rating, tags, canonical topics, `statement_json`, `statement_updated_at`. |
 | `submissions` | Normalized submission records linked to `users` and `problems`. |
-| `daily_goal_configs` | Per-user daily goal parameters: target, min rating, penalty coefficient, rest days. |
-| `daily_goal_logs` | One row per user per calendar day: solved count, carried debt, verdict (met, missed, rest). |
-| `virtual_sessions` | Virtual contest sessions with problem set, duration, and scoring mode. |
-| `virtual_submissions` | Submission records within a virtual contest session. |
-| `topic_notes` | Per-user personal notes attached to topic categories. |
+| `remote_submit_jobs` | Remote submission queue and verdict polling state (`vjudge` / `vnoj_direct`). |
+| `daily_goal_configs` | Per-user daily goal parameters: base target, rating thresholds, penalty multiplier, debt cap, streaks. |
+| `daily_goal_logs` | One row per user per calendar day: solved count, carried debt, next-day debt, status (`pending`, `completed`, `penalized`, `rest`). |
+| `topic_categories` | Curated competitive programming topic taxonomy. |
+| `topic_articles` | Curated and user-added learning resource links per topic. |
+| `topic_mastery_snapshots` | Cached per-user, per-topic Rasch ability estimates and error rates. |
+| `contest_calendar` | Upcoming and past contests with bookmark lists. |
+| `virtual_sessions` | Virtual contest sessions with problem set, team handles, ghost standings, and result snapshots. |
+| `mistake_notes` | Per-user mistake tags and markdown notes linked to problems. |
 
 ---
 
