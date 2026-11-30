@@ -1,10 +1,11 @@
 import random
+import threading
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.analytics.weakness_engine import recompute_analytics
-from app.db import ensure_utc, get_db
+from app.db import SessionLocal, ensure_utc, get_db
 from app.models import LinkedHandle, Problem, Submission, User
 from app.schemas import ManualSubmissionRequest
 from app.security import get_current_user, get_optional_user
@@ -107,13 +108,51 @@ def list_submissions(
     }
 
 
+_refresh_lock = threading.Lock()
+_refresh_state: dict = {"running": False, "result": None, "error": None}
+
+
+def _run_catalog_refresh_bg(plat_list: list[str] | None) -> None:
+    db = SessionLocal()
+    try:
+        res = import_problem_catalog(db, platforms=plat_list)
+        with _refresh_lock:
+            _refresh_state["result"] = res
+            _refresh_state["error"] = None
+    except Exception as exc:
+        with _refresh_lock:
+            _refresh_state["error"] = str(exc)
+    finally:
+        db.close()
+        with _refresh_lock:
+            _refresh_state["running"] = False
+
+
 @router.post("/problems/refresh")
 def refresh_problem_catalog(
     platforms: str | None = None,
+    background: bool = True,
     db: Session = Depends(get_db),
 ):
     plat_list = [p.strip().lower() for p in platforms.split(",") if p.strip()] if platforms else None
-    return import_problem_catalog(db, platforms=plat_list)
+    if not background:
+        return import_problem_catalog(db, platforms=plat_list)
+
+    with _refresh_lock:
+        if _refresh_state["running"]:
+            return {"status": "running", "running": True}
+        _refresh_state["running"] = True
+        _refresh_state["result"] = None
+        _refresh_state["error"] = None
+
+    threading.Thread(target=_run_catalog_refresh_bg, args=(plat_list,), daemon=True).start()
+    return {"status": "started", "running": True}
+
+
+@router.get("/problems/refresh/status")
+def get_refresh_catalog_status():
+    with _refresh_lock:
+        return dict(_refresh_state)
 
 
 @router.get("/problems")

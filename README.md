@@ -47,8 +47,9 @@ FCPC_Training_System/
 │   │   │   ├── schemas.py       # Pydantic request/response schemas
 │   │   │   └── security.py      # JWT creation and verification
 │   │   ├── tests/
-│   │   │   └── test_core.py     # Pytest test suite (8 tests)
+│   │   │   └── test_core.py     # Pytest test suite (9 tests)
 │   │   └── requirements.txt
+│   ├── extension/       # Manifest V3 Chrome/Edge extension for VJudge/VNOJ cookie auto-sync
 │   └── web/             # Next.js 15 / React 19 frontend
 │       ├── src/
 │       │   ├── app/             # App Router pages
@@ -311,7 +312,8 @@ All endpoints are prefixed with `/api`. Authentication is performed via a Bearer
 |---|---|---|
 | GET | `/api/problems` | List problems with pagination and filters. Query params: `search`, `platform`, `topic`, `min_rating`, `max_rating`, `include_unrated`, `hide_solved`, `pick_random`, `limit`, `offset`. |
 | GET | `/api/problems/{platform}/{external_id}/statement` | Fetch or return cached problem statement. Query params: `refresh` (bool), `desc_key` (VJudge description key). |
-| POST | `/api/problems/refresh` | Import or refresh the problem catalog. Query param: `platforms` (comma-separated). |
+| POST | `/api/problems/refresh` | Start background problem catalog import/refresh. Query params: `platforms` (comma-separated), `background` (default `true`). |
+| GET | `/api/problems/refresh/status` | Poll background catalog import status and counts. |
 
 ### Submissions and Sync
 
@@ -326,6 +328,8 @@ All endpoints are prefixed with `/api`. Authentication is performed via a Bearer
 | Method | Path | Description |
 |---|---|---|
 | POST | `/api/submit/vjudge/auth` | Authenticate VJudge via credentials or session cookie. |
+| POST | `/api/submit/session-sync` | Receive fresh VJudge/VNOJ session cookies from the browser extension. |
+| POST | `/api/submit/vjudge/keepalive` | Ping VJudge `/user/checkLogInStatus` and save rotated cookies. |
 | GET | `/api/submit/vjudge/remote-ojs` | List supported remote judges on VJudge. |
 | GET | `/api/submit/vjudge/remote-accounts` | Check linked VJudge remote judge bindings. |
 | GET | `/api/submit/vjudge/problem/{oj}/{prob_code}` | Fetch problem statement metadata directly from VJudge. |

@@ -109,18 +109,31 @@ export default function ProblemsPage() {
 
   const handleImportFullCatalog = async () => {
     setImporting(true);
-    setImportMsg("");
+    setImportMsg("Đang kéo kho bài từ CF/AC/LC/VNOJ/CSES ở chế độ nền…");
     try {
-      const res = await apiFetch<{
-        added_by_platform: Record<string, number>;
-        total_problems: number;
-      }>("/api/problems/refresh", { method: "POST" });
-      const summary = Object.entries(res.added_by_platform)
-        .map(([k, v]) => `${k.toUpperCase()} +${v}`)
-        .join(" · ");
-      setImportMsg(`Đã nạp kho bài thành công (${summary}). Tổng cộng ${res.total_problems} bài.`);
-      setPage(1);
-      await loadProblems(1, false);
+      await apiFetch("/api/problems/refresh", { method: "POST" });
+      for (let i = 0; i < 120; i++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        const st = await apiFetch<{
+          running: boolean;
+          result: { added_by_platform: Record<string, number>; total_problems: number } | null;
+          error: string | null;
+        }>("/api/problems/refresh/status");
+        if (!st.running) {
+          if (st.error) {
+            setImportMsg(st.error);
+          } else if (st.result) {
+            const summary = Object.entries(st.result.added_by_platform)
+              .map(([k, v]) => `${k.toUpperCase()} +${v}`)
+              .join(" · ");
+            setImportMsg(`Đã nạp kho bài thành công (${summary}). Tổng cộng ${st.result.total_problems} bài.`);
+            setPage(1);
+            await loadProblems(1, false);
+          }
+          return;
+        }
+      }
+      setImportMsg("Tiến trình vẫn đang chạy ở backend — hãy F5 lại sau ít phút.");
     } catch (err) {
       setImportMsg(err instanceof Error ? err.message : "Nạp kho bài thất bại");
     } finally {
