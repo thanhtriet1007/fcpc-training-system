@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fcpc-postgres
+    environment:
+      POSTGRES_USER: fcpc
+      POSTGRES_PASSWORD: fcpc_secret
+      POSTGRES_DB: fcpc_training
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fcpc -d fcpc_training"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: fcpc-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build:
+      context: ./apps/worker
+      dockerfile: Dockerfile
+    container_name: fcpc-worker
+    environment:
+      DATABASE_URL: postgresql+psycopg://fcpc:fcpc_secret@postgres:5432/fcpc_training
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-fcpc-dev-secret-change-in-prod}
+      CLIST_USERNAME: ${CLIST_USERNAME:-}
+      CLIST_API_KEY: ${CLIST_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: fcpc-web
+    environment:
+      NEXT_PUBLIC_API_URL: ""
+      INTERNAL_WORKER_URL: http://worker:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - worker
+
+volumes:
+  pg_data:
+  redis_data:

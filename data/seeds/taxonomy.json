@@ -1,0 +1,100 @@
+{
+  "topics": [
+    {
+      "slug": "implementation-basics",
+      "name": "Implementation & Basics",
+      "name_vi": "Cài đặt & Tư duy cơ bản",
+      "level": "beginner",
+      "order": 1,
+      "tags": ["implementation", "brute force", "simulation", "basics", "ad-hoc", "array", "nhập môn", "cơ bản"]
+    },
+    {
+      "slug": "sorting-binary-search",
+      "name": "Sorting & Binary Search",
+      "name_vi": "Sắp xếp & Tìm kiếm nhị phân",
+      "level": "beginner",
+      "order": 2,
+      "tags": ["binary search", "sortings", "ternary search", "sorting", "binary-search", "tìm kiếm nhị phân", "sắp xếp", "sorting and searching"]
+    },
+    {
+      "slug": "two-pointers-sliding-window",
+      "name": "Two Pointers & Sliding Window",
+      "name_vi": "Hai con trỏ & Cửa sổ trượt",
+      "level": "beginner",
+      "order": 3,
+      "tags": ["two pointers", "sliding-window", "two-pointers", "prefix-sum", "hai con trỏ", "cửa sổ trượt"]
+    },
+    {
+      "slug": "greedy-constructive",
+      "name": "Greedy & Constructive",
+      "name_vi": "Tham lam & Xây dựng nghiệm",
+      "level": "intermediate",
+      "order": 4,
+      "tags": ["greedy", "constructive algorithms", "schedules", "tham lam"]
+    },
+    {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming",
+      "name_vi": "Quy hoạch động (DP)",
+      "level": "intermediate",
+      "order": 5,
+      "tags": ["dp", "dynamic-programming", "bitmask", "memoization", "digit-dp", "tree-dp", "quy hoạch động"]
+    },
+    {
+      "slug": "graphs-shortest-paths",
+      "name": "Graphs & Shortest Paths",
+      "name_vi": "Đồ thị & Đường đi ngắn nhất",
+      "level": "intermediate",
+      "order": 6,
+      "tags": ["graphs", "dfs and similar", "shortest paths", "bfs", "dfs", "topological-sort", "2-sat", "đồ thị", "graph algorithms"]
+    },
+    {
+      "slug": "trees-lca",
+      "name": "Trees & LCA",
+      "name_vi": "Cây, Euler Tour & LCA",
+      "level": "intermediate",
+      "order": 7,
+      "tags": ["trees", "tree", "lca", "hld", "centroid-decomposition", "tree algorithms", "cây"]
+    },
+    {
+      "slug": "data-structures",
+      "name": "Data Structures",
+      "name_vi": "Cấu trúc dữ liệu (DSU, BIT, SegTree)",
+      "level": "intermediate",
+      "order": 8,
+      "tags": ["data structures", "dsu", "union-find", "segment-tree", "fenwick-tree", "heap", "stack", "queue", "monotone-stack", "sparse-table", "cấu trúc dữ liệu", "range queries"]
+    },
+    {
+      "slug": "math-number-theory",
+      "name": "Math & Number Theory",
+      "name_vi": "Toán học & Số học",
+      "level": "intermediate",
+      "order": 9,
+      "tags": ["math", "number theory", "number-theory", "matrices", "fft", "chinese remainder theorem", "modular-arithmetic", "toán học", "số học", "mathematics"]
+    },
+    {
+      "slug": "combinatorics-probability",
+      "name": "Combinatorics, Probability & Games",
+      "name_vi": "Tổ hợp, Xác suất & Lý thuyết trò chơi",
+      "level": "advanced",
+      "order": 10,
+      "tags": ["combinatorics", "probabilities", "games", "game-theory", "counting", "tổ hợp", "trò chơi"]
+    },
+    {
+      "slug": "strings",
+      "name": "String Algorithms",
+      "name_vi": "Xử lý xâu (Hash, KMP, Trie, SAM)",
+      "level": "advanced",
+      "order": 11,
+      "tags": ["strings", "string suffix structures", "hashing", "trie", "kmp", "z-function", "aho-corasick", "xâu", "string algorithms"]
+    },
+    {
+      "slug": "geometry-flows",
+      "name": "Geometry & Network Flows",
+      "name_vi": "Hình học tính toán & Luồng cực đại",
+      "level": "advanced",
+      "order": 12,
+      "tags": ["geometry", "flows", "graph matchings", "bipartite-matching", "min-cost-flow", "hình học", "luồng"]
+    }
+  ]
+}
