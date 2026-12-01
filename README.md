@@ -1,6 +1,8 @@
 # FCPC Training System
 
-A self-hosted competitive programming training platform for individuals and ICPC teams. The system aggregates submission history from multiple online judges, tracks daily practice goals with an accumulating penalty model, provides weakness analysis via a one-parameter Rasch ability model, and offers a full problem workspace with remote submission and inline problem statement rendering.
+A self-hosted competitive programming training platform for individuals and ICPC teams. The system aggregates submission history from multiple online judges, tracks daily practice goals with an accumulating penalty model, provides weakness analysis via a one-parameter Rasch ability model, and offers an Esports Arena (Pick & Ban Draft, Lockout, Tug-of-War, Broadcast View) alongside a full problem workspace with remote submission.
+
+![FCPC Esports Arena Broadcast](docs/esports_demo.png)
 
 ---
 
