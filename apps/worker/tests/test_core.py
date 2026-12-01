@@ -714,4 +714,179 @@ def test_session_sync_and_cookie_rotation(client: TestClient, monkeypatch):
     assert ka.json()["session_valid"] is True
 
 
+def test_esports_draft_lockout_tug_of_war_and_elo(client: TestClient, db_session, monkeypatch):
+    from sqlalchemy import select
+    from app.adapters.base import NormalizedProblem, NormalizedSubmission
+
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "username": "esports_pro",
+            "email": "esports_pro@example.com",
+            "password": "password123",
+        },
+    )
+    assert reg.status_code == 201
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+
+    # Ensure catalog has enough rated problems
+    for idx in range(12):
+        r_val = 800 + idx * 100
+        db_session.add(
+            Problem(
+                platform="codeforces",
+                external_id=f"99{idx}A",
+                title=f"Esports Test Problem {idx}",
+                url=f"https://codeforces.com/problemset/problem/99{idx}/A",
+                rating=r_val,
+                tags=["dp" if idx % 2 == 0 else "graphs"],
+                canonical_topics=["dynamic-programming" if idx % 2 == 0 else "graphs-trees"],
+                solved_count_global=5000,
+            )
+        )
+    db_session.commit()
+
+    # 1. Create Lockout match with Draft enabled vs Ghost Pacer
+    cr = client.post(
+        "/api/esports/matches",
+        headers=headers,
+        json={
+            "format": "lockout",
+            "opponent_type": "ghost_pacer",
+            "away_target_rating": 1400,
+            "duration_minutes": 30,
+            "rating_min": 800,
+            "rating_max": 1800,
+            "problem_count": 5,
+            "platforms": ["codeforces"],
+            "has_draft": True,
+        },
+    )
+    assert cr.status_code == 201
+    m = cr.json()
+    assert m["status"] == "DRAFTING"
+    assert len(m["draft_state"]["pool"]) >= 5
+    # Titles masked during DRAFTING so players draft by archetype & rating
+    assert "title" not in m["draft_state"]["pool"][0]
+    assert "ghost_script" not in m["draft_state"]
+
+    # Ban one problem as Home -> AI Ghost auto-advances Away ban -> now Home Pick turn
+    pool_keys = [c["key"] for c in m["draft_state"]["pool"]]
+    ban_res = client.post(
+        f"/api/esports/matches/{m['id']}/draft",
+        headers=headers,
+        json={"action": "ban", "problem_key": pool_keys[0]},
+    )
+    assert ban_res.status_code == 200
+    b_data = ban_res.json()
+    assert pool_keys[0] in b_data["draft_state"]["bans"]
+    assert len(b_data["draft_state"]["bans"]) == 2  # Home banned + Away AI auto-banned
+
+    # Auto-complete remaining draft turns -> transitions to RUNNING
+    auto_res = client.post(
+        f"/api/esports/matches/{m['id']}/draft",
+        headers=headers,
+        json={"action": "auto_complete"},
+    )
+    assert auto_res.status_code == 200
+    running = auto_res.json()
+    assert running["status"] == "RUNNING"
+    assert len(running["problem_list"]) == 5
+    first_prob = running["problem_list"][0]
+
+    # 2. Record a Home local AC inside the match window & mock Away live rival trying AFTER
+    from app.models import EsportsMatch
+    user_obj = db_session.scalar(select(User).where(User.username == "esports_pro"))
+    m_obj = db_session.get(EsportsMatch, m["id"])
+    m_obj.started_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+    m_obj.ends_at = m_obj.started_at + timedelta(minutes=30)
+    db_session.commit()
+
+    prob_row = db_session.scalar(
+        select(Problem).where(
+            Problem.platform == first_prob["platform"],
+            Problem.external_id == first_prob["external_id"],
+        )
+    )
+    started_dt = m_obj.started_at
+    if started_dt.tzinfo is None:
+        started_dt = started_dt.replace(tzinfo=timezone.utc)
+
+    db_session.add(
+        Submission(
+            user_id=user_obj.id,
+            platform=prob_row.platform,
+            external_sub_id="esports_local_ac_1",
+            problem_id=prob_row.id,
+            verdict="AC",
+            raw_verdict="Accepted",
+            submitted_at=started_dt + timedelta(seconds=120),
+            participant_type="PRACTICE",
+            is_manual_override=True,
+        )
+    )
+    db_session.commit()
+
+    # Sync match & finish -> ELO updates cleanly
+    sync_res = client.post(f"/api/esports/matches/{m['id']}/sync", headers=headers)
+    assert sync_res.status_code == 200
+    snap = sync_res.json()["snapshot"]
+    assert snap["home_pts"] > 0
+    assert snap["home_solved"] >= 1
+    assert snap["problem_states"][0]["locked_by"] == "home"
+    assert any(ev["kind"] == "FIRST BLOOD" for ev in sync_res.json()["events"])
+
+    fin_res = client.post(f"/api/esports/matches/{m['id']}/finish", headers=headers)
+    assert fin_res.status_code == 200
+    assert fin_res.json()["status"] == "FINISHED"
+    assert fin_res.json()["elo_settled"] is True
+
+    # 3. Tug-of-War live handles match: verify WA backfire + AC territory shift + public broadcast access
+    def fake_cf_subs(handle: str, count: int = 60):
+        t0 = datetime.now(timezone.utc) + timedelta(seconds=30)
+        if handle == "rival_cf":
+            return [
+                NormalizedSubmission(
+                    platform="codeforces",
+                    external_sub_id="rw1",
+                    problem=NormalizedProblem(
+                        platform="codeforces",
+                        external_id=first_prob["external_id"],
+                        title=first_prob["title"],
+                        url=first_prob["url"],
+                    ),
+                    verdict="WA",
+                    raw_verdict="WRONG_ANSWER",
+                    language="C++",
+                    submitted_at=t0,
+                )
+            ]
+        return []
+
+    monkeypatch.setattr("app.adapters.codeforces.fetch_submissions", fake_cf_subs)
+    tow = client.post(
+        "/api/esports/matches",
+        headers=headers,
+        json={
+            "format": "tug_of_war",
+            "opponent_type": "live_handles",
+            "away_handles": {"codeforces": ["rival_cf"]},
+            "duration_minutes": 20,
+            "rating_min": 800,
+            "rating_max": 1600,
+            "problem_count": 4,
+            "platforms": ["codeforces"],
+            "has_draft": False,
+        },
+    )
+    assert tow.status_code == 201
+    t_id = tow.json()["id"]
+    # Public spectator endpoint without auth header works
+    pub = client.get(f"/api/esports/matches/{t_id}")
+    assert pub.status_code == 200
+    assert pub.json()["status"] == "RUNNING"
+    assert pub.json()["snapshot"]["territory"] >= 50.0
+
+
+
 

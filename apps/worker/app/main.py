@@ -10,7 +10,7 @@ from app.adapters import vjudge
 from app.config import settings
 from app.db import Base, SessionLocal, engine
 from app.models import LinkedHandle, User
-from app.routers import analytics, arena, auth, contests, goals, submit, sync, topics
+from app.routers import analytics, arena, auth, contests, esports, goals, submit, sync, topics
 from app.seed import seed_taxonomy_and_articles
 from app.services.contest_calendar_service import refresh_contests_calendar
 from app.services.daily_goal_service import reconcile_daily_goals
@@ -33,6 +33,16 @@ def _ensure_schema_migrations() -> None:
                 conn.execute(text("ALTER TABLE problems ADD COLUMN statement_json JSON"))
             if "statement_updated_at" not in p_cols:
                 conn.execute(text(f"ALTER TABLE problems ADD COLUMN statement_updated_at {dt_type}"))
+
+    if insp.has_table("users"):
+        u_cols = {c["name"] for c in insp.get_columns("users")}
+        with engine.begin() as conn:
+            if "esports_elo" not in u_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN esports_elo INTEGER DEFAULT 1200"))
+            if "esports_wins" not in u_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN esports_wins INTEGER DEFAULT 0"))
+            if "esports_losses" not in u_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN esports_losses INTEGER DEFAULT 0"))
 
 
 def _scheduled_background_tick() -> None:
@@ -119,6 +129,7 @@ app.include_router(contests.router)
 app.include_router(goals.router)
 app.include_router(analytics.router)
 app.include_router(arena.router)
+app.include_router(esports.router)
 app.include_router(submit.router)
 
 

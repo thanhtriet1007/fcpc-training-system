@@ -37,7 +37,7 @@ FCPC_Training_System/
 │   │   ├── app/
 │   │   │   ├── adapters/        # Per-judge HTTP clients (Codeforces, AtCoder, LeetCode, VJudge, VNOJ, CSES, CLIST)
 │   │   │   ├── analytics/       # Rasch ability model and taxonomy engine
-│   │   │   ├── arena/           # Virtual contest logic and scoreboard engine
+│   │   │   ├── arena/           # Virtual contest & Esports Arena engines
 │   │   │   ├── routers/         # FastAPI route handlers
 │   │   │   ├── services/        # Business logic (sync, goals, statements, contests)
 │   │   │   ├── config.py        # Settings loaded from environment variables
@@ -47,7 +47,7 @@ FCPC_Training_System/
 │   │   │   ├── schemas.py       # Pydantic request/response schemas
 │   │   │   └── security.py      # JWT creation and verification
 │   │   ├── tests/
-│   │   │   └── test_core.py     # Pytest test suite (9 tests)
+│   │   │   └── test_core.py     # Pytest test suite (10 tests)
 │   │   └── requirements.txt
 │   ├── extension/       # Manifest V3 Chrome/Edge extension for VJudge/VNOJ cookie auto-sync
 │   └── web/             # Next.js 15 / React 19 frontend
@@ -367,10 +367,16 @@ All endpoints are prefixed with `/api`. Authentication is performed via a Bearer
 | POST | `/api/contests/{contest_id}/bookmark` | Toggle bookmark on a contest. |
 | GET | `/api/contests/{contest_id}/ics` | Download an `.ics` calendar file for a contest. |
 
-### Virtual Arena
+### Virtual & Esports Arena
 
 | Method | Path | Description |
 |---|---|---|
+| GET | `/api/esports/matches` | List Esports matches, user ELO stats, and global ELO leaderboard. |
+| POST | `/api/esports/matches` | Create an Esports match (`lockout` / `tug_of_war`, optional Pick & Ban Draft, Ghost Pacer or Live Handles). |
+| GET | `/api/esports/matches/{match_id}` | Get full match state, draft board, eval bar, timeline, and commentary (public spectator access). |
+| POST | `/api/esports/matches/{match_id}/draft` | Submit a Ban, Pick, Ace (`1.5x`), or Auto-Complete draft action. |
+| POST | `/api/esports/matches/{match_id}/sync` | Sync Home/Away submissions and recompute eval bar, momentum timeline, and commentary. |
+| POST | `/api/esports/matches/{match_id}/finish` | Finish a match early and settle ELO. |
 | POST | `/api/virtual/mashup` | Create a new Mashup virtual contest session. |
 | POST | `/api/virtual/cf-import` | Create a virtual contest from a past Codeforces round. |
 | POST | `/api/virtual/icpc-create` | Create an ICPC-style virtual contest session. |
@@ -397,7 +403,7 @@ Key tables:
 
 | Table | Description |
 |---|---|
-| `users` | User accounts, hashed passwords, display name, timezone, and theme preference. |
+| `users` | User accounts, hashed passwords, display name, timezone, theme preference, and Esports ELO/W-L stats. |
 | `linked_handles` | Per-user linked online judge handles, sync status, and optional session cookies. |
 | `problems` | Problem metadata: platform, external ID, title, rating, tags, canonical topics, `statement_json`, `statement_updated_at`. |
 | `submissions` | Normalized submission records linked to `users` and `problems`. |
@@ -409,6 +415,7 @@ Key tables:
 | `topic_mastery_snapshots` | Cached per-user, per-topic Rasch ability estimates and error rates. |
 | `contest_calendar` | Upcoming and past contests with bookmark lists. |
 | `virtual_sessions` | Virtual contest sessions with problem set, team handles, ghost standings, and result snapshots. |
+| `esports_matches` | Esports 1v1/Team matches (`lockout`, `tug_of_war`), draft state, momentum timeline, commentary events, and snapshots. |
 | `mistake_notes` | Per-user mistake tags and markdown notes linked to problems. |
 
 ---

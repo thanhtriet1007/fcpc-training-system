@@ -33,6 +33,9 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(32), default="user")
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Ho_Chi_Minh")
     theme_pref: Mapped[str] = mapped_column(String(16), default="light")
+    esports_elo: Mapped[int] = mapped_column(Integer, default=1200)
+    esports_wins: Mapped[int] = mapped_column(Integer, default=0)
+    esports_losses: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     handles: Mapped[list["LinkedHandle"]] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -253,3 +256,32 @@ class MistakeNote(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     problem: Mapped["Problem"] = relationship()
+
+
+class EsportsMatch(Base):
+    __tablename__ = "esports_matches"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    creator_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    share_code: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(255))
+    format: Mapped[str] = mapped_column(String(24), default="lockout")  # lockout, tug_of_war
+    opponent_type: Mapped[str] = mapped_column(String(24), default="ghost_pacer")  # ghost_pacer, live_handles
+    home_name: Mapped[str] = mapped_column(String(120))
+    away_name: Mapped[str] = mapped_column(String(120))
+    home_handles: Mapped[dict[str, list[str]]] = mapped_column(JSON, default=dict)
+    away_handles: Mapped[dict[str, list[str]]] = mapped_column(JSON, default=dict)
+    away_target_rating: Mapped[int] = mapped_column(Integer, default=1500)
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=1800)
+    has_draft: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(24), default="DRAFTING")  # DRAFTING, RUNNING, FINISHED
+    draft_state: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    problem_list: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    events: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    timeline: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    elo_settled: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

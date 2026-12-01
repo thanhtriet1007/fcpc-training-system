@@ -213,9 +213,9 @@ export default function HomePage() {
               desc: "Đọc đề bài trực tiếp trong workspace và nộp code sang Codeforces, AtCoder, CSES, VNOJ.",
             },
             {
-              icon: ShieldCheck,
-              title: "ICPC Team & CF Virtual Arena",
-              desc: "Gộp submission cả team, chấm penalty 20 phút, đóng băng bảng điểm giờ cuối và nội suy rank.",
+              icon: Swords,
+              title: "Esports Arena (Lockout & Tug-of-War)",
+              desc: "Pick & Ban Draft chiến thuật, khóa đề đối kháng 1v1/Team, Eval Bar và Broadcast View cho khán giả.",
             },
           ].map((f) => {
             const Icon = f.icon;
@@ -271,11 +271,11 @@ export default function HomePage() {
             <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
             {syncing ? "Đang đồng bộ…" : "Sync All Judges"}
           </button>
+          <Link href="/arena" className="dmoj-btn text-xs py-2 px-3.5 hover:no-underline">
+            <Swords size={13} className="text-sky-400" /> Esports Arena
+          </Link>
           <Link href="/problems" className="dmoj-btn text-xs py-2 px-3.5 hover:no-underline">
             Kho bài tập →
-          </Link>
-          <Link href="/virtual" className="dmoj-btn text-xs py-2 px-3.5 hover:no-underline">
-            <Swords size={13} className="text-sky-400" /> Virtual Arena
           </Link>
         </div>
       </section>

@@ -131,3 +131,25 @@ class IcpcVirtualCreateRequest(BaseModel):
     freeze_minutes_before_end: int = Field(default=60, ge=0, le=120)
     team_handles: dict[str, list[str]] = {}
     custom_problems: list[dict[str, Any]] = []
+
+
+class EsportsMatchCreateRequest(BaseModel):
+    title: str | None = None
+    format: str = "lockout"  # lockout, tug_of_war
+    opponent_type: str = "ghost_pacer"  # ghost_pacer, live_handles
+    home_name: str | None = None
+    away_name: str | None = None
+    home_handles: dict[str, list[str]] = {}
+    away_handles: dict[str, list[str]] = {}
+    away_target_rating: int = Field(default=1500, ge=800, le=2800)
+    duration_minutes: int = Field(default=30, ge=10, le=120)
+    rating_min: int = Field(default=900, ge=800, le=3000)
+    rating_max: int = Field(default=1900, ge=800, le=3500)
+    problem_count: int = Field(default=5, ge=3, le=7)
+    platforms: list[str] = ["codeforces", "atcoder"]
+    has_draft: bool = True
+
+
+class EsportsDraftActionRequest(BaseModel):
+    action: str  # "ban", "pick", "ace", "auto_complete"
+    problem_key: str | None = None  # "platform:external_id"

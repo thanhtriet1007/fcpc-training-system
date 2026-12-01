@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
+  { href: "/arena", label: "Esports" },
   { href: "/problems", label: "Problems" },
   { href: "/contests", label: "Contests" },
   { href: "/virtual", label: "Virtual" },
