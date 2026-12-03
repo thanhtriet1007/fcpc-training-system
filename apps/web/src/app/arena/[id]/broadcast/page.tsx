@@ -112,22 +112,48 @@ export default function EsportsBroadcastPage() {
                 : "border-white/10 bg-[#111318]";
             return (
               <div key={st.key} className={`rounded-xl border p-3.5 space-y-2 ${borderClass}`}>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-base text-zinc-100">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-mono font-bold text-base text-zinc-100 tabular-nums">
                     {st.index} · {st.points}đ
                   </span>
-                  <span className="font-mono text-[11px] text-zinc-400">[{st.archetype}]</span>
+                  <div className="flex items-center gap-1">
+                    {st.rating && (
+                      <span className="font-mono text-[10px] text-zinc-400 tabular-nums">
+                        {st.rating}
+                      </span>
+                    )}
+                    <span className="font-mono text-[10px] text-zinc-400">[{st.archetype}]</span>
+                  </div>
                 </div>
 
                 <div className="text-xs font-medium text-zinc-200 truncate" title={st.title}>
                   {st.title}
                 </div>
 
+                {(st.home_ace || st.away_ace) && (
+                  <div className="flex items-center gap-1">
+                    {st.home_ace && (
+                      <span className="dmoj-badge-info px-1.5 py-0.5 rounded text-[10px] font-mono">
+                        H-ACE 1.5x
+                      </span>
+                    )}
+                    {st.away_ace && (
+                      <span className="dmoj-badge-wa px-1.5 py-0.5 rounded text-[10px] font-mono">
+                        A-ACE 1.5x
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <PlatformBadge platform={st.platform} />
                   {st.locked_by ? (
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-300 tabular-nums">
-                      <Lock size={11} /> {st.locked_by.toUpperCase()}
+                    <span
+                      className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums ${
+                        st.locked_by === "home" ? "text-sky-300" : "text-rose-300"
+                      }`}
+                    >
+                      <Lock size={11} /> {st.locked_by.toUpperCase()} @{st.locked_minute}&apos;
                     </span>
                   ) : (
                     <ProblemCardStatusBadge st={st} format={match.format} />
@@ -146,7 +172,7 @@ export default function EsportsBroadcastPage() {
       )}
 
       {/* Momentum Chart + Commentary Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         <MomentumChart timeline={match.timeline || []} />
         <PlayByPlayTicker events={match.events || []} />
       </div>

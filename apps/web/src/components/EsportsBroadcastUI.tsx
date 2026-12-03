@@ -76,6 +76,7 @@ export interface EsportsMatchData {
     home_ace: string | null;
     away_ace: string | null;
     log: string[];
+    is_demo?: boolean;
   };
   problem_list: Array<{
     key: string;
@@ -128,9 +129,14 @@ export function BroadcastScorebug({
   const snap = match.snapshot || {};
   const homePts = snap.home_pts ?? 0;
   const awayPts = snap.away_pts ?? 0;
+  const homeSolved = snap.home_solved ?? 0;
+  const awaySolved = snap.away_solved ?? 0;
+  const totalProbs = match.problem_list.length || match.draft_state?.active_count || 5;
   const homeProb = snap.home_win_prob ?? 50;
   const awayProb = 100 - homeProb;
   const territory = snap.territory ?? 50;
+  const leadDiff = homePts - awayPts;
+  const latestEvent = match.events && match.events.length > 1 ? match.events[match.events.length - 1] : null;
   const periodLabel =
     match.status === "DRAFTING"
       ? "DRAFT PHASE"
@@ -139,7 +145,7 @@ export function BroadcastScorebug({
   return (
     <div className="dmoj-card p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 font-mono text-zinc-200 uppercase">
             {match.format === "tug_of_war" ? "Tug-of-War" : "Lockout"}
           </span>
@@ -154,31 +160,50 @@ export function BroadcastScorebug({
           >
             {periodLabel}
           </span>
+          {match.draft_state?.is_demo && (
+            <span className="px-2 py-0.5 rounded font-mono text-[11px] bg-amber-500/15 border border-amber-400/30 text-amber-300">
+              DEMO SIM
+            </span>
+          )}
           <span className="font-mono text-zinc-500">#{match.share_code}</span>
         </div>
         <span className="font-mono text-zinc-400 tabular-nums">
-          {match.duration_seconds / 60}m · {match.problem_list.length || match.draft_state?.active_count || 5} bài
+          {match.duration_seconds / 60}m · {totalProbs} bài
         </span>
       </div>
 
       {/* Main TV Scorebug */}
-      <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4 bg-[#090a0f] border border-white/10 rounded-xl p-4">
+      <div className="grid grid-cols-1 md:grid-cols-11 items-center gap-3 bg-[#090a0f] border border-white/10 rounded-xl p-4">
         {/* HOME */}
-        <div className="flex items-center justify-between md:justify-start gap-3">
-          <div className="size-3 rounded-sm bg-sky-400 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] uppercase text-sky-400 font-semibold">Home</div>
-            <div className="font-semibold text-base text-zinc-100 truncate">{match.home_name}</div>
+        <div className="md:col-span-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-1.5 h-10 rounded-sm bg-sky-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] uppercase text-sky-400 font-semibold">Home</span>
+                <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
+                  {homeSolved}/{totalProbs} AC
+                </span>
+              </div>
+              <div className="font-semibold text-base text-zinc-100 truncate">{match.home_name}</div>
+            </div>
           </div>
-          <div className="text-3xl font-bold font-mono tabular-nums text-sky-400">
-            {homePts}
+          <div className="text-right shrink-0">
+            <div className="text-3xl font-bold font-mono tabular-nums text-sky-400 leading-none">
+              {homePts}
+            </div>
+            {leadDiff > 0 && (
+              <div className="text-[10px] font-mono text-emerald-400 tabular-nums mt-1">
+                +{leadDiff} LEAD
+              </div>
+            )}
           </div>
         </div>
 
         {/* CLOCK */}
-        <div className="text-center py-1 border-y md:border-y-0 md:border-x border-white/10">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">
-            {match.status === "RUNNING" ? "Clock" : match.status}
+        <div className="md:col-span-3 text-center py-1.5 border-y md:border-y-0 md:border-x border-white/10">
+          <div className="text-[10px] font-mono text-zinc-500 uppercase">
+            {match.status === "RUNNING" ? "Time Remaining" : match.status}
           </div>
           <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-zinc-100 mt-0.5">
             {match.status === "RUNNING"
@@ -190,72 +215,177 @@ export function BroadcastScorebug({
         </div>
 
         {/* AWAY */}
-        <div className="flex items-center justify-between md:justify-end gap-3">
-          <div className="text-3xl font-bold font-mono tabular-nums text-rose-400 order-3 md:order-1">
-            {awayPts}
+        <div className="md:col-span-4 flex items-center justify-between gap-3">
+          <div className="text-left shrink-0 order-2 md:order-1">
+            <div className="text-3xl font-bold font-mono tabular-nums text-rose-400 leading-none">
+              {awayPts}
+            </div>
+            {leadDiff < 0 && (
+              <div className="text-[10px] font-mono text-rose-300 tabular-nums mt-1">
+                +{Math.abs(leadDiff)} LEAD
+              </div>
+            )}
           </div>
-          <div className="min-w-0 flex-1 md:text-right order-2">
-            <div className="text-[11px] uppercase text-rose-400 font-semibold">Away</div>
-            <div className="font-semibold text-base text-zinc-100 truncate">{match.away_name}</div>
+          <div className="flex items-center gap-3 min-w-0 order-1 md:order-2 md:justify-end">
+            <div className="min-w-0 md:text-right">
+              <div className="flex items-center gap-2 md:justify-end">
+                <span className="text-[11px] font-mono text-zinc-400 tabular-nums">
+                  {awaySolved}/{totalProbs} AC
+                </span>
+                <span className="text-[11px] uppercase text-rose-400 font-semibold">Away</span>
+              </div>
+              <div className="font-semibold text-base text-zinc-100 truncate">{match.away_name}</div>
+            </div>
+            <div className="w-1.5 h-10 rounded-sm bg-rose-400 shrink-0" />
           </div>
-          <div className="size-3 rounded-sm bg-rose-400 shrink-0 order-1 md:order-3" />
         </div>
       </div>
 
-      {/* Chess-style Win Probability / Tug-of-War Eval Bar */}
+      {/* Live Evaluation / Territory Pitch Bar */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-mono tabular-nums">
           <span className="text-sky-400 font-semibold">
             {match.format === "tug_of_war"
-              ? `Territory ${territory.toFixed(0)}% · Win ${homeProb}%`
-              : `Win Prob ${homeProb}%`}
+              ? `HOME ${territory.toFixed(0)}% · Win ${homeProb}%`
+              : `HOME Win ${homeProb}%`}
           </span>
-          <span className="text-zinc-500">Live Evaluation</span>
+          <span className="text-zinc-500 text-[11px]">
+            {match.format === "tug_of_war" ? "Territory Push (0% ← 50% → 100%)" : "Live Win Evaluation"}
+          </span>
           <span className="text-rose-400 font-semibold">
             {match.format === "tug_of_war"
-              ? `Win ${awayProb}% · ${(100 - territory).toFixed(0)}%`
-              : `${awayProb}% Win Prob`}
+              ? `Win ${awayProb}% · ${(100 - territory).toFixed(0)}% AWAY`
+              : `${awayProb}% Win AWAY`}
           </span>
         </div>
-        <div className="h-3 w-full rounded bg-rose-500/80 overflow-hidden flex border border-white/10">
+
+        <div className="relative h-3.5 w-full rounded bg-rose-500/80 overflow-hidden flex border border-white/10">
           <div
             className="h-full bg-sky-400 transition-[width] duration-200 ease-out"
             style={{
               width: `${match.format === "tug_of_war" ? territory : homeProb}%`,
             }}
           />
+          {/* Midfield 50% reference line */}
+          <div
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-zinc-950/80"
+          />
         </div>
       </div>
+
+      {/* Latest Play Highlight Banner */}
+      {latestEvent && (
+        <div
+          className={`rounded-lg px-3.5 py-2 border text-xs flex items-center gap-2.5 ${
+            latestEvent.side === "home"
+              ? "bg-sky-500/[0.08] border-sky-400/25 text-sky-100"
+              : latestEvent.side === "away"
+              ? "bg-rose-500/[0.08] border-rose-400/25 text-rose-100"
+              : "bg-[#090a0f] border-white/10 text-zinc-200"
+          }`}
+        >
+          <span className="font-mono text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-white/10 shrink-0">
+            LATEST
+          </span>
+          <span className="truncate font-medium">{latestEvent.text}</span>
+        </div>
+      )}
     </div>
   );
 }
 
 export function MomentumChart({ timeline }: { timeline: EsportsTimelinePoint[] }) {
-  const pts = timeline && timeline.length > 0 ? timeline : [{ minute: 0, home_pts: 0, away_pts: 0, win_prob: 50, territory: 50 }];
+  const pts =
+    timeline && timeline.length > 0
+      ? timeline
+      : [{ minute: 0, home_pts: 0, away_pts: 0, win_prob: 50, territory: 50 }];
   const maxMin = Math.max(1, ...pts.map((p) => p.minute));
+  const midMin = Math.round(maxMin / 2);
   const w = 520;
-  const h = 110;
-  const padX = 10;
-  const padY = 12;
+  const h = 128;
+  const padL = 38;
+  const padR = 12;
+  const padY = 14;
+  const plotW = w - padL - padR;
+  const plotH = h - 2 * padY;
+  const midY = padY + plotH / 2;
 
   const coords = pts.map((p) => {
-    const x = padX + (p.minute / maxMin) * (w - 2 * padX);
-    const y = padY + ((100 - p.win_prob) / 100) * (h - 2 * padY);
+    const x = padL + (p.minute / maxMin) * plotW;
+    const y = padY + ((100 - p.win_prob) / 100) * plotH;
     return { x, y, ...p };
   });
 
-  const linePath = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const linePath = coords
+    .map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+    .join(" ");
+
+  const latest = coords[coords.length - 1];
+  const areaPath =
+    coords.length > 1
+      ? `${linePath} L${latest.x.toFixed(1)},${midY.toFixed(1)} L${coords[0].x.toFixed(1)},${midY.toFixed(1)} Z`
+      : "";
 
   return (
-    <div className="dmoj-card p-4 space-y-2">
+    <div className="dmoj-card p-4 space-y-2.5">
       <div className="flex items-center justify-between text-xs">
         <span className="font-semibold text-zinc-100">Momentum Timeline</span>
-        <span className="font-mono text-[11px] text-zinc-400 tabular-nums">0&apos; → {maxMin}&apos;</span>
+        <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+          Now:{" "}
+          <strong className={latest.win_prob >= 50 ? "text-sky-400" : "text-rose-400"}>
+            {latest.win_prob}% HOME
+          </strong>{" "}
+          · {maxMin}&apos;
+        </span>
       </div>
-      <div className="bg-[#090a0f] border border-white/10 rounded-lg p-2">
-        <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-24 overflow-visible">
-          <line x1={padX} y1={h / 2} x2={w - padX} y2={h / 2} stroke="rgba(255,255,255,0.12)" strokeDasharray="4 4" />
-          <path d={linePath} fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinejoin="round" />
+      <div className="bg-[#090a0f] border border-white/10 rounded-lg p-2.5">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44 overflow-visible">
+          {/* Y-axis reference labels */}
+          <text x="2" y={padY + 3} fill="#38bdf8" fontSize="9" fontFamily="monospace">
+            HOME
+          </text>
+          <text x="6" y={midY + 3} fill="#71717a" fontSize="9" fontFamily="monospace">
+            50%
+          </text>
+          <text x="2" y={h - padY + 3} fill="#fb7185" fontSize="9" fontFamily="monospace">
+            AWAY
+          </text>
+
+          {/* Horizontal gridlines */}
+          <line x1={padL} y1={padY} x2={w - padR} y2={padY} stroke="rgba(255,255,255,0.06)" />
+          <line
+            x1={padL}
+            y1={midY}
+            x2={w - padR}
+            y2={midY}
+            stroke="rgba(255,255,255,0.16)"
+            strokeDasharray="4 4"
+          />
+          <line x1={padL} y1={h - padY} x2={w - padR} y2={h - padY} stroke="rgba(255,255,255,0.06)" />
+
+          {areaPath && (
+            <path
+              d={areaPath}
+              fill={latest.win_prob >= 50 ? "rgba(56, 189, 248, 0.1)" : "rgba(251, 113, 133, 0.1)"}
+            />
+          )}
+          {coords.slice(1).map((c, idx) => {
+            const prev = coords[idx];
+            const segColor = (prev.win_prob + c.win_prob) / 2 >= 50 ? "#38bdf8" : "#fb7185";
+            return (
+              <line
+                key={`seg-${idx}`}
+                x1={prev.x}
+                y1={prev.y}
+                x2={c.x}
+                y2={c.y}
+                stroke={segColor}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+            );
+          })}
           {coords.map((c, i) => (
             <circle
               key={i}
@@ -263,13 +393,15 @@ export function MomentumChart({ timeline }: { timeline: EsportsTimelinePoint[] }
               cy={c.y}
               r={i === coords.length - 1 ? 4 : 2.5}
               fill={c.win_prob >= 50 ? "#38bdf8" : "#fb7185"}
-            />
+            >
+              <title>{`${c.minute}' — Home ${c.home_pts} vs Away ${c.away_pts} (${c.win_prob}% Home)`}</title>
+            </circle>
           ))}
         </svg>
-        <div className="flex justify-between text-[10px] font-mono text-zinc-500 px-1 tabular-nums">
-          <span>HOME ADV (100%)</span>
-          <span>50/50</span>
-          <span>AWAY ADV (0%)</span>
+        <div className="flex justify-between text-[10px] font-mono text-zinc-500 pl-9 pr-2 pt-1 tabular-nums">
+          <span>0&apos;</span>
+          {maxMin > 2 && <span>{midMin}&apos;</span>}
+          <span>{maxMin}&apos;</span>
         </div>
       </div>
     </div>
@@ -336,7 +468,12 @@ export function PostMatchBoxScore({ match }: { match: EsportsMatchData }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-lg bg-[#171a21] border border-white/15 flex items-center justify-center">
-            <Trophy size={20} className={winner === "home" ? "text-emerald-400" : winner === "away" ? "text-rose-400" : "text-amber-400"} />
+            <Trophy
+              size={20}
+              className={
+                winner === "home" ? "text-emerald-400" : winner === "away" ? "text-rose-400" : "text-amber-400"
+              }
+            />
           </div>
           <div>
             <div className="text-xs font-mono text-zinc-400 uppercase">Post-Match Box Score</div>

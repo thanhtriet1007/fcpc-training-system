@@ -228,10 +228,10 @@ export default function GoalsPage() {
             <div className="text-xs text-[var(--color-primary50)] flex items-center gap-1">
               <ShieldAlert size={13} className="text-rose-400" /> Dự kiến phạt ngày mai
             </div>
-            <div className="text-2xl font-bold mt-1 text-[var(--announcement-red)]">
+            <div className="text-2xl font-bold mt-1 text-[var(--announcement-red)] tabular-nums">
               +{goal.projected_tomorrow_debt} bài
             </div>
-            <div className="text-[11px] text-[var(--color-primary50)] mt-1">
+            <div className="text-[11px] text-[var(--color-primary50)] mt-1 tabular-nums">
               Hệ số phạt {goal.config.penalty_multiplier}× (thiếu {goal.remaining} bài)
             </div>
           </div>
@@ -240,8 +240,8 @@ export default function GoalsPage() {
             <div className="text-xs text-[var(--color-primary50)] flex items-center gap-1">
               <Flame size={13} className="text-amber-500" /> Chuỗi hoàn thành (Streak)
             </div>
-            <div className="text-2xl font-bold mt-1">{goal.current_streak} ngày</div>
-            <div className="text-[11px] text-[var(--color-primary50)] mt-1">
+            <div className="text-2xl font-bold mt-1 tabular-nums">{goal.current_streak} ngày</div>
+            <div className="text-[11px] text-[var(--color-primary50)] mt-1 tabular-nums">
               Kỷ lục cá nhân: {goal.best_streak} ngày
             </div>
           </div>

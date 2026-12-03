@@ -110,6 +110,19 @@ export default function EsportsMatchRoomPage() {
     setMatch(res);
   };
 
+  const simulateStep = async (mode: "step" | "full" = "step") => {
+    setSyncing(true);
+    try {
+      const res = await apiFetch<EsportsMatchData>(
+        `/api/esports/matches/${matchId}/simulate?mode=${mode}`,
+        { method: "POST" }
+      );
+      setMatch(res);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const copyBroadcastLink = async () => {
     if (typeof window === "undefined") return;
     const url = `${window.location.origin}/arena/${matchId}/broadcast`;
@@ -169,6 +182,17 @@ export default function EsportsMatchRoomPage() {
                 <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
                 {syncing ? "Syncing…" : "Sync Scoreboard"}
               </button>
+              {user && match.opponent_type === "ghost_pacer" && (
+                <button
+                  type="button"
+                  onClick={() => simulateStep("step")}
+                  disabled={syncing}
+                  className="dmoj-btn text-xs py-1.5 px-3"
+                  title="Chạy thử 1 tình huống demo (không ảnh hưởng ELO)"
+                >
+                  <Zap size={13} className="text-amber-400" /> Demo Step
+                </button>
+              )}
               {user && (
                 <button type="button" onClick={finishEarly} className="dmoj-btn text-xs py-1.5 px-3">
                   <Flag size={13} /> Kết thúc

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.arena.esports_engine import (
     apply_draft_action,
     create_esports_match,
+    simulate_esports_demo,
     sync_esports_match,
 )
 from app.db import ensure_utc, get_db
@@ -34,6 +35,7 @@ def _serialize_match(m: EsportsMatch, *, mask_draft_titles: bool = True) -> dict
         ds["pool"] = masked_pool
     # Never expose raw ghost script future timestamps to players
     ds.pop("ghost_script", None)
+    ds.pop("demo_events", None)
 
     return {
         "id": m.id,
@@ -56,9 +58,9 @@ def _serialize_match(m: EsportsMatch, *, mask_draft_titles: bool = True) -> dict
         "snapshot": m.snapshot or {},
         "elo_settled": m.elo_settled,
         "created_at": (ensure_utc(m.created_at) or m.created_at).isoformat(),
-        "started_at": m.started_at.isoformat() if m.started_at else None,
-        "ends_at": m.ends_at.isoformat() if m.ends_at else None,
-        "last_checked_at": m.last_checked_at.isoformat() if m.last_checked_at else None,
+        "started_at": (ensure_utc(m.started_at) or m.started_at).isoformat() if m.started_at else None,
+        "ends_at": (ensure_utc(m.ends_at) or m.ends_at).isoformat() if m.ends_at else None,
+        "last_checked_at": (ensure_utc(m.last_checked_at) or m.last_checked_at).isoformat() if m.last_checked_at else None,
     }
 
 
@@ -197,3 +199,17 @@ def finish_match_endpoint(
     m.ends_at = datetime.now(timezone.utc)
     sync_esports_match(db, user, m)
     return _serialize_match(m)
+
+
+@router.post("/matches/{match_id}/simulate")
+def simulate_match_endpoint(
+    match_id: int,
+    mode: str = "step",
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    m = db.get(EsportsMatch, match_id)
+    if m is None or m.creator_user_id != user.id:
+        raise HTTPException(status_code=404, detail="Esports match not found")
+    updated = simulate_esports_demo(db, user, m, mode=mode)
+    return _serialize_match(updated)

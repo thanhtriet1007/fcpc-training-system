@@ -233,9 +233,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 sm:px-10 px-5 flex justify-center">
-        <div className="xl:max-w-[1280px] w-full py-7">{children}</div>
+        <div className="xl:max-w-[1280px] w-full py-6">{children}</div>
       </main>
 
+      {!pathname.endsWith("/broadcast") && (
       <footer className="sm:px-10 px-5 flex justify-center border-t border-white/[0.08] mt-10">
         <div className="xl:max-w-[1280px] w-full py-8">
           <div className="flex md:flex-row flex-col gap-8 mb-6 justify-between">
@@ -291,6 +292,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+      )}
     </div>
   );
 }

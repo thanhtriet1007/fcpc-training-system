@@ -128,8 +128,8 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-primary25)] pb-3">
         <div>
-          <h1 className="text-xl font-bold">Weakness Analyzer & Skill Diagnostics</h1>
-          <p className="text-xs text-[var(--color-primary50)]">
+          <h1 className="text-xl font-bold text-balance">Weakness Analyzer & Skill Diagnostics</h1>
+          <p className="text-xs text-[var(--color-primary50)] text-pretty">
             Mô hình 1-PL Rasch Ability + Freshness Decay + phân tích lỗi WA/TLE để chỉ đúng điểm nghẽn cần luyện.
           </p>
         </div>
@@ -145,24 +145,24 @@ export default function AnalyticsPage() {
             <div className="dmoj-card p-4">
               <div className="text-xs text-[var(--color-primary50)]">Global Ability (Rasch)</div>
               <div
-                className="text-2xl font-bold mt-1"
+                className="text-2xl font-bold mt-1 tabular-nums"
                 style={{ color: getDmojRankColor(data.global_ability) }}
               >
                 {Math.round(data.global_ability)}
               </div>
-              <div className="text-[11px] text-[var(--color-primary50)]">Anchor: {Math.round(data.anchor_rating)}</div>
+              <div className="text-[11px] text-[var(--color-primary50)] tabular-nums">Anchor: {Math.round(data.anchor_rating)}</div>
             </div>
             <div className="dmoj-card p-4">
               <div className="text-xs text-[var(--color-primary50)]">Unique Solved</div>
-              <div className="text-2xl font-bold mt-1">{data.total_unique_solved}</div>
-              <div className="text-[11px] text-[var(--color-primary50)]">
+              <div className="text-2xl font-bold mt-1 tabular-nums">{data.total_unique_solved}</div>
+              <div className="text-[11px] text-[var(--color-primary50)] tabular-nums">
                 Trên {data.total_attempted_problems} bài đã thử
               </div>
             </div>
             <div className="dmoj-card p-4">
               <div className="text-xs text-[var(--color-primary50)]">Tổng Submissions</div>
-              <div className="text-2xl font-bold mt-1">{data.total_submissions}</div>
-              <div className="text-[11px] text-[var(--color-primary50)]">
+              <div className="text-2xl font-bold mt-1 tabular-nums">{data.total_submissions}</div>
+              <div className="text-[11px] text-[var(--color-primary50)] tabular-nums">
                 AC: {data.verdict_distribution.AC ?? 0} · WA: {data.verdict_distribution.WA ?? 0} · TLE: {data.verdict_distribution.TLE ?? 0}
               </div>
             </div>

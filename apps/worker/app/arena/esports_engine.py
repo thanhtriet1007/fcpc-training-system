@@ -559,10 +559,16 @@ def sync_esports_match(db: Session, user: User | None, match: EsportsMatch) -> d
         if p:
             raw_subs.append((ensure_utc(ms.submitted_at) or now, "home", p.platform, p.external_id, ms.verdict))
 
+    # Any simulated demo events stored in draft_state["demo_events"] (never affects real ELO)
+    for de in (match.draft_state or {}).get("demo_events") or []:
+        ts = start + timedelta(seconds=int(de["offset_sec"]))
+        raw_subs.append((ts, de["side"], de["platform"], de["external_id"], de["verdict"]))
+
+    is_demo_match = bool((match.draft_state or {}).get("is_demo"))
     if match.opponent_type == "live_handles":
         for s in _fetch_handles_window(match.away_handles or {}, start, end):
             raw_subs.append((ensure_utc(s.submitted_at) or now, "away", s.problem.platform, s.problem.external_id, s.verdict))
-    else:
+    elif not is_demo_match:
         ghost_script = (match.draft_state or {}).get("ghost_script") or []
         cutoff = now if match.status == "FINISHED" else min(now, end)
         for gs in ghost_script:
@@ -793,10 +799,15 @@ def sync_esports_match(db: Session, user: User | None, match: EsportsMatch) -> d
         winner = "home" if home_pts > away_pts else ("away" if away_pts > home_pts else "draw")
 
     elo_delta = 0
+    is_demo = bool((match.draft_state or {}).get("is_demo"))
     if match.status == "FINISHED":
         owner = user if (user and user.id == match.creator_user_id) else db.get(User, match.creator_user_id)
         if owner is not None and not match.elo_settled:
-            elo_delta = _settle_elo(db, owner, match, winner)
+            if is_demo:
+                match.elo_settled = True
+                elo_delta = 0
+            else:
+                elo_delta = _settle_elo(db, owner, match, winner)
         if not any(ev["kind"] == "FULL_TIME" for ev in events):
             win_label = (
                 match.home_name
@@ -845,3 +856,85 @@ def sync_esports_match(db: Session, user: User | None, match: EsportsMatch) -> d
     db.commit()
     db.refresh(match)
     return snapshot
+
+
+def _build_demo_sequence(match: EsportsMatch) -> list[dict[str, Any]]:
+    probs = list(match.problem_list or [])
+    if not probs:
+        return []
+    p = lambda i: probs[min(i, len(probs) - 1)]
+    if match.format == "lockout":
+        raw = [
+            (180, "home", p(0), "AC"),
+            (360, "away", p(1), "WA"),
+            (480, "away", p(2), "AC"),
+            (720, "home", p(3), "WA"),
+            (900, "home", p(1), "AC"),
+            (1140, "away", p(3), "AC"),
+            (1440, "home", p(4), "AC"),
+        ]
+    else:
+        raw = [
+            (150, "home", p(0), "AC"),
+            (300, "away", p(0), "AC"),
+            (450, "away", p(1), "AC"),
+            (620, "away", p(2), "WA"),
+            (840, "home", p(2), "AC"),
+            (1080, "home", p(3), "WA"),
+            (1320, "home", p(3), "AC"),
+            (1560, "away", p(2), "AC"),
+        ]
+    max_off = max(120, match.duration_seconds - 120)
+    scale = min(1.0, max_off / max(1, raw[-1][0]))
+    return [
+        {
+            "offset_sec": max(30, int(off * scale)),
+            "side": side,
+            "platform": prob["platform"],
+            "external_id": prob["external_id"],
+            "verdict": verdict,
+        }
+        for off, side, prob, verdict in raw
+    ]
+
+
+def simulate_esports_demo(
+    db: Session,
+    user: User,
+    match: EsportsMatch,
+    *,
+    mode: str = "step",
+) -> EsportsMatch:
+    """Advance a scripted demo play (or dramatic showcase) without affecting competitive ELO."""
+    if match.status == "DRAFTING":
+        apply_draft_action(db, user, match, action="auto_complete")
+        db.refresh(match)
+    if match.status == "FINISHED":
+        return match
+
+    ds = dict(match.draft_state or {})
+    ds["is_demo"] = True
+    existing = list(ds.get("demo_events") or [])
+    seq = _build_demo_sequence(match)
+
+    if mode == "full":
+        existing = seq
+    else:
+        next_idx = len(existing)
+        if next_idx < len(seq):
+            existing.append(seq[next_idx])
+
+    ds["demo_events"] = existing
+    # Keep match clock aligned with the latest simulated play so live countdown & Clutch Time feel real
+    if existing:
+        latest_off = int(existing[-1]["offset_sec"])
+        now = datetime.now(timezone.utc)
+        sim_start = now - timedelta(seconds=latest_off + 15)
+        match.started_at = sim_start
+        match.ends_at = sim_start + timedelta(seconds=match.duration_seconds)
+
+    match.draft_state = ds
+    db.commit()
+    sync_esports_match(db, user, match)
+    db.refresh(match)
+    return match

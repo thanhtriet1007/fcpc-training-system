@@ -881,11 +881,18 @@ def test_esports_draft_lockout_tug_of_war_and_elo(client: TestClient, db_session
     )
     assert tow.status_code == 201
     t_id = tow.json()["id"]
-    # Public spectator endpoint without auth header works
+    # Public spectator endpoint without auth header works + UTC offset preserved on ends_at
     pub = client.get(f"/api/esports/matches/{t_id}")
     assert pub.status_code == 200
     assert pub.json()["status"] == "RUNNING"
+    assert pub.json()["ends_at"].endswith("+00:00")
     assert pub.json()["snapshot"]["territory"] >= 50.0
+
+    # Demo simulation step works cleanly without touching real ELO
+    sim = client.post(f"/api/esports/matches/{t_id}/simulate?mode=step", headers=headers)
+    assert sim.status_code == 200
+    assert sim.json()["draft_state"]["is_demo"] is True
+    assert len(sim.json()["events"]) >= 2
 
 
 
